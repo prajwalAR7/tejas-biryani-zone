@@ -12,12 +12,11 @@ import CustomerAccountModal from './components/CustomerAccountModal';
 import { menuApi } from './api/menuApi';
 import { kitchenOwnerApi } from './api/kitchenOwnerApi';
 import { authDeliveryApi } from './api/authDeliveryApi';
-import { FALLBACK_MENU_GROUPED } from './data/fallbackMenu';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 export default function App() {
   const [activeView, setActiveView] = useState('storefront'); // storefront, bookings, owner, delivery
-  const [groupedMenu, setGroupedMenu] = useState(FALLBACK_MENU_GROUPED);
+  const [groupedMenu, setGroupedMenu] = useState({});
   const [handiState, setHandiState] = useState(null);
   const [backendOnline, setBackendOnline] = useState(false);
   const [loadingMenu, setLoadingMenu] = useState(true);
@@ -49,11 +48,13 @@ export default function App() {
       ]);
       if (menuRes && Object.keys(menuRes).length > 0) {
         setGroupedMenu(menuRes);
+      } else {
+        setGroupedMenu({});
       }
       setHandiState(handiRes);
       setBackendOnline(healthRes?.status === 'UP');
     } catch {
-      setGroupedMenu(FALLBACK_MENU_GROUPED);
+      setGroupedMenu({});
       setBackendOnline(false);
     } finally {
       setLoadingMenu(false);

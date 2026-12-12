@@ -32,6 +32,7 @@ public class OrderService {
     private final AppUserRepository userRepository;
     private final CartService cartService;
     private final LedgerService ledgerService;
+    private final NotificationService notificationService;
 
     @Value("${tejas.branch.name:Tejas Biryani Zone}")
     private String branchName;
@@ -83,7 +84,7 @@ public class OrderService {
                 .deliveryFee(quote.getDeliveryFee())
                 .gstAmount(quote.getGstAmount())
                 .grandTotal(quote.getGrandTotal())
-                .paymentStatus("PENDING")
+                .paymentStatus("PENDING_VERIFICATION")
                 .paymentVerified(false)
                 .deliveryStage("ORDER_PLACED")
                 .placedAt(now)
@@ -106,7 +107,9 @@ public class OrderService {
                     .build());
         }
 
-        return orderRepository.save(order);
+        CustomerOrder saved = orderRepository.save(order);
+        notificationService.notifyOwnerAndAdmin(saved);
+        return saved;
     }
 
     @Transactional
@@ -205,6 +208,7 @@ public class OrderService {
 
         lineItems.forEach(order::addItem);
         CustomerOrder saved = orderRepository.save(order);
+        notificationService.notifyOwnerAndAdmin(saved);
         if (verified) {
             ledgerService.syncOrderToLedger(saved);
         }

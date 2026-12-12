@@ -88,34 +88,58 @@ public class PaymentService {
         CustomerOrder order = orderService.getOrderById(req.getOrderId());
 
         boolean isSimulatedOrder = req.getRazorpayOrderId().startsWith("order_tbz_sim_");
-        if (!isSimulatedOrder) {
-            String payload = req.getRazorpayOrderId() + "|" + req.getRazorpayPaymentId();
-            String expectedSig = hmacSha256(payload, razorpayKeySecret);
-            if (!expectedSig.equals(req.getRazorpaySignature())) {
-                order.setPaymentStatus("FAILED");
-                orderRepository.save(order);
-                throw new BadRequestException("Invalid Razorpay payment signature");
-            }
+        if (isPlaceholderKey() || isSimulatedOrder) {
+            // Do NOT auto-mark PAID without genuine Razorpay keys; require Admin/Owner verification
+            order.setPaymentStatus("PENDING_VERIFICATION");
+            order.setPaymentVerified(false);
+            order.setPaymentMode(req.getPaymentMode() != null ? req.getPaymentMode() : "DIRECT_UPI");
+            order.setRazorpayOrderId(req.getRazorpayOrderId());
+            order.setRazorpayPaymentId(req.getRazorpayPaymentId());
+            orderRepository.save(order);
+
+            Map<String, Object> res = new LinkedHashMap<>();
+            res.put("success", false);
+            res.put("paymentVerified", false);
+            res.put("orderId", order.getId());
+            res.put("orderCode", order.getOrderCode());
+            res.put("status", order.getStatus());
+            res.put("paymentStatus", order.getPaymentStatus());
+            res.put("message", "Order recorded as PENDING_VERIFICATION. Awaiting Admin/Owner confirmation.");
+            return res;
+        }
+
+        String payload = req.getRazorpayOrderId() + "|" + req.getRazorpayPaymentId();
+        String expectedSig = hmacSha256(payload, razorpayKeySecret);
+        if (!expectedSig.equals(req.getRazorpaySignature())) {
+            order.setPaymentStatus("FAILED");
+            orderRepository.save(order);
+            throw new BadRequestException("Invalid Razorpay payment signature");
         }
 
         String mode = req.getPaymentMode() != null ? req.getPaymentMode() : "RAZORPAY_UPI";
-        if (order.getGrandTotal().compareTo(new BigDecimal("1.00")) == 0) {
-            mode = "TEST";
-        }
-
         return finalizePaidOrder(order, mode, req.getRazorpayOrderId(), req.getRazorpayPaymentId(), req.getRazorpaySignature());
     }
 
     @Transactional
     public Map<String, Object> simulateSuccess(PaymentDtos.SimulatePaymentRequest req) {
         CustomerOrder order = orderService.getOrderById(req.getOrderId());
-        String mode = req.getPaymentMode();
-        if (mode == null || mode.isBlank()) {
-            mode = order.getGrandTotal().compareTo(new BigDecimal("1.00")) == 0 ? "TEST" : "RAZORPAY_UPI";
-        }
-        String simOrderId = order.getRazorpayOrderId() != null ? order.getRazorpayOrderId() : "order_sim_" + order.getId();
-        String simPayId = "pay_sim_" + System.currentTimeMillis();
-        return finalizePaidOrder(order, mode, simOrderId, simPayId, "sim_signature_ok");
+        String mode = req.getPaymentMode() != null && !req.getPaymentMode().isBlank()
+                ? req.getPaymentMode() : "DIRECT_UPI";
+        order.setPaymentStatus("PENDING_VERIFICATION");
+        order.setPaymentVerified(false);
+        order.setPaymentMode(mode);
+        orderRepository.save(order);
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("success", false);
+        res.put("paymentVerified", false);
+        res.put("orderId", order.getId());
+        res.put("orderCode", order.getOrderCode());
+        res.put("status", order.getStatus());
+        res.put("paymentStatus", order.getPaymentStatus());
+        res.put("monthKey", order.getMonthKey());
+        res.put("message", "Payment submitted as PENDING_VERIFICATION until verified by Admin/Owner.");
+        return res;
     }
 
     @Transactional

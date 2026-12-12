@@ -44,6 +44,16 @@ public class LedgerService {
         MonthlyLedgerEntry entry = ledgerRepository.findByOrderId(order.getId())
                 .orElse(MonthlyLedgerEntry.builder().orderId(order.getId()).build());
 
+        String itemsSummary = order.getItems().stream()
+                .map(i -> i.getQuantity() + "x " + i.getItemName()
+                        + (i.getVariantName() != null ? " (" + i.getVariantName() + ")" : "")
+                        + " [₹" + i.getLineTotal() + "]")
+                .collect(Collectors.joining("; "));
+
+        String coords = (order.getLatitude() != null && order.getLongitude() != null)
+                ? order.getLatitude() + ", " + order.getLongitude()
+                : "";
+
         entry.setOrderCode(order.getOrderCode());
         entry.setMonthKey(monthKey);
         entry.setYearNum(yearNum);
@@ -51,7 +61,12 @@ public class LedgerService {
         entry.setCustomerName(order.getCustomerName());
         entry.setCustomerPhone(order.getCustomerPhone());
         entry.setOrderType(order.getOrderType());
+        entry.setDeliveryAddress(order.getDeliveryAddress() != null ? order.getDeliveryAddress() : "");
+        entry.setCoordinates(coords);
+        entry.setItemizedDetails(itemsSummary);
         entry.setPaymentMode(order.getPaymentMode() != null ? order.getPaymentMode() : "RAZORPAY_UPI");
+        entry.setPaymentVerificationStatus(order.isPaymentVerified() ? "VERIFIED" : "PENDING_VERIFICATION");
+        entry.setDeliveryStage(order.getDeliveryStage() != null ? order.getDeliveryStage() : "ORDER_PLACED");
         entry.setSubtotal(order.getSubtotal());
         entry.setDiscountAmount(order.getDiscountAmount());
         entry.setPackagingAndDelivery(order.getPackagingFee().add(order.getDeliveryFee()));
@@ -151,21 +166,25 @@ public class LedgerService {
     public String exportMonthCsv(String monthKey) {
         List<MonthlyLedgerEntry> entries = ledgerRepository.findByMonthKeyOrderByTransactionDateAsc(monthKey);
         StringBuilder sb = new StringBuilder();
-        sb.append("Order Code,Date,Customer Name,Phone,Order Type,Payment Mode,Subtotal,Discount,Pkg+Delivery,GST,Gross Total,Status,Test Tx,Payment Ref\n");
+        sb.append("Order Code,Date,Customer Name,Phone,Order Type,Delivery Address,Coordinates,Itemized Bill,Subtotal,Discount,Pkg+Delivery,GST,Gross Total,Payment Mode,Verification Status,Delivery Stage,Ledger Status,Payment Ref\n");
         for (MonthlyLedgerEntry e : entries) {
             sb.append(csvEscape(e.getOrderCode())).append(',')
               .append(csvEscape(e.getTransactionDate().format(DATE_FMT))).append(',')
               .append(csvEscape(e.getCustomerName())).append(',')
               .append(csvEscape(e.getCustomerPhone())).append(',')
               .append(csvEscape(e.getOrderType())).append(',')
-              .append(csvEscape(e.getPaymentMode())).append(',')
+              .append(csvEscape(e.getDeliveryAddress() != null ? e.getDeliveryAddress() : "")).append(',')
+              .append(csvEscape(e.getCoordinates() != null ? e.getCoordinates() : "")).append(',')
+              .append(csvEscape(e.getItemizedDetails() != null ? e.getItemizedDetails() : "")).append(',')
               .append(e.getSubtotal()).append(',')
               .append(e.getDiscountAmount()).append(',')
               .append(e.getPackagingAndDelivery()).append(',')
               .append(e.getGstAmount()).append(',')
               .append(e.getGrossTotal()).append(',')
+              .append(csvEscape(e.getPaymentMode())).append(',')
+              .append(csvEscape(e.getPaymentVerificationStatus() != null ? e.getPaymentVerificationStatus() : "VERIFIED")).append(',')
+              .append(csvEscape(e.getDeliveryStage() != null ? e.getDeliveryStage() : "ORDER_PLACED")).append(',')
               .append(csvEscape(e.getLedgerStatus())).append(',')
-              .append(e.isTestTransaction()).append(',')
               .append(csvEscape(e.getPaymentRef() != null ? e.getPaymentRef() : ""))
               .append('\n');
         }
@@ -258,8 +277,10 @@ public class LedgerService {
 
         String[] headers = {
                 "Order Code", "Date & Time", "Customer Name", "Phone", "Order Type",
-                "Payment Mode", "Subtotal (₹)", "Discount (₹)", "Pkg & Delivery (₹)",
-                "GST (₹)", "Gross Total (₹)", "Status", "Test Tx", "Payment Ref"
+                "Delivery Address", "Coordinates", "Itemized Bill",
+                "Subtotal (₹)", "Discount (₹)", "Pkg & Delivery (₹)",
+                "GST (₹)", "Gross Total (₹)", "Payment Mode",
+                "Verification Status", "Delivery Stage", "Ledger Status", "Payment Ref"
         };
 
         Row headerRow = sheet.createRow(2);
@@ -277,17 +298,21 @@ public class LedgerService {
             r.createCell(2).setCellValue(e.getCustomerName());
             r.createCell(3).setCellValue(e.getCustomerPhone());
             r.createCell(4).setCellValue(e.getOrderType());
-            r.createCell(5).setCellValue(e.getPaymentMode());
+            r.createCell(5).setCellValue(e.getDeliveryAddress() != null ? e.getDeliveryAddress() : "");
+            r.createCell(6).setCellValue(e.getCoordinates() != null ? e.getCoordinates() : "");
+            r.createCell(7).setCellValue(e.getItemizedDetails() != null ? e.getItemizedDetails() : "");
 
-            createCurrencyCell(r, 6, e.getSubtotal(), currencyStyle);
-            createCurrencyCell(r, 7, e.getDiscountAmount(), currencyStyle);
-            createCurrencyCell(r, 8, e.getPackagingAndDelivery(), currencyStyle);
-            createCurrencyCell(r, 9, e.getGstAmount(), currencyStyle);
-            createCurrencyCell(r, 10, e.getGrossTotal(), currencyStyle);
+            createCurrencyCell(r, 8, e.getSubtotal(), currencyStyle);
+            createCurrencyCell(r, 9, e.getDiscountAmount(), currencyStyle);
+            createCurrencyCell(r, 10, e.getPackagingAndDelivery(), currencyStyle);
+            createCurrencyCell(r, 11, e.getGstAmount(), currencyStyle);
+            createCurrencyCell(r, 12, e.getGrossTotal(), currencyStyle);
 
-            r.createCell(11).setCellValue(e.getLedgerStatus());
-            r.createCell(12).setCellValue(e.isTestTransaction() ? "YES" : "NO");
-            r.createCell(13).setCellValue(e.getPaymentRef() != null ? e.getPaymentRef() : "");
+            r.createCell(13).setCellValue(e.getPaymentMode());
+            r.createCell(14).setCellValue(e.getPaymentVerificationStatus() != null ? e.getPaymentVerificationStatus() : "VERIFIED");
+            r.createCell(15).setCellValue(e.getDeliveryStage() != null ? e.getDeliveryStage() : "ORDER_PLACED");
+            r.createCell(16).setCellValue(e.getLedgerStatus());
+            r.createCell(17).setCellValue(e.getPaymentRef() != null ? e.getPaymentRef() : "");
         }
 
         if (!entries.isEmpty()) {
@@ -298,9 +323,9 @@ public class LedgerService {
 
             int firstDataRow = 4; // 1-indexed Excel row
             int lastDataRow = rowIdx;
-            String[] cols = {"G", "H", "I", "J", "K"};
+            String[] cols = {"I", "J", "K", "L", "M"};
             for (int i = 0; i < cols.length; i++) {
-                Cell sumCell = sumRow.createCell(6 + i);
+                Cell sumCell = sumRow.createCell(8 + i);
                 sumCell.setCellFormula("SUM(" + cols[i] + firstDataRow + ":" + cols[i] + lastDataRow + ")");
                 sumCell.setCellStyle(totalStyle);
             }

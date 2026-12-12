@@ -66,23 +66,10 @@ export default function CartDrawer({
           })),
         });
         if (!cancelled) setQuote(res);
-      } catch {
-        // Fallback local calculation if backend is offline
+      } catch (err) {
         if (!cancelled) {
-          const subtotal = cartItems.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
-          const onlyTest = cartItems.every((i) => i.isTestItem);
-          const pkg = onlyTest || orderType === 'DINE_IN' ? 0 : 20;
-          const del = onlyTest || orderType !== 'DELIVERY' || subtotal >= 500 ? 0 : 30;
-          const gst = onlyTest ? 0 : Number((subtotal * 0.05).toFixed(2));
-          setQuote({
-            subtotal,
-            discountAmount: 0,
-            packagingFee: pkg,
-            deliveryFee: del,
-            gstAmount: gst,
-            grandTotal: subtotal + pkg + del + gst,
-            containsOnlyTestItem: onlyTest,
-          });
+          setQuote(null);
+          onNotify('error', err.message || 'Unable to fetch quote from backend');
         }
       } finally {
         if (!cancelled) setQuoteLoading(false);
@@ -125,14 +112,30 @@ export default function CartDrawer({
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLatitude(pos.coords.latitude);
-        setLongitude(pos.coords.longitude);
-        setDeliveryPinLabel('Current GPS Pin');
-        if (!deliveryAddress.trim()) {
-          setDeliveryAddress(`GPS Pin (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}), Bengaluru`);
+      async (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        setLatitude(lat);
+        setLongitude(lng);
+        setDeliveryPinLabel('Live GPS Location');
+
+        // Always overwrite manual deliveryAddress with resolved live location
+        let resolvedAddress = `Live GPS (${lat}, ${lng}), Bengaluru`;
+        try {
+          const resp = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+          );
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.display_name) {
+              resolvedAddress = data.display_name;
+            }
+          }
+        } catch {
+          // Keep coordinate fallback if reverse-geocode is unreachable
         }
-        onNotify('success', 'GPS location captured for delivery!');
+        setDeliveryAddress(resolvedAddress);
+        onNotify('success', 'Live GPS location captured and updated delivery address!');
       },
       (err) => onNotify('error', 'Unable to capture GPS: ' + err.message),
       { enableHighAccuracy: true, timeout: 10000 }
@@ -168,15 +171,15 @@ export default function CartDrawer({
     });
   };
 
-  const handleSimulatePayment = async () => {
+  const handlePlacePendingOrder = async () => {
     setSubmitting(true);
     try {
       const order = await createPendingOrder();
-      const payRes = await paymentLedgerApi.simulateSuccess(order.id);
+      await paymentLedgerApi.simulateSuccess(order.id, 'DIRECT_UPI');
       const rec = await cartOrderApi.getReceipt(order.id);
       setReceipt(rec);
       onClearCart();
-      onNotify('success', `Order ${payRes.orderCode} PAID & logged to ${payRes.monthKey} ledger!`);
+      onNotify('success', `Order ${order.orderCode} placed! Payment Pending Verification.`);
     } catch (err) {
       onNotify('error', err.message);
     } finally {
@@ -191,18 +194,17 @@ export default function CartDrawer({
       const rzpData = await paymentLedgerApi.createRazorpayOrder(order.id);
 
       if (rzpData.simulated || !window.Razorpay) {
-        // Fallback to verify simulated order directly
-        const verifyRes = await paymentLedgerApi.verifyRazorpay({
+        await paymentLedgerApi.verifyRazorpay({
           orderId: order.id,
           razorpayOrderId: rzpData.razorpayOrderId,
-          razorpayPaymentId: 'pay_sim_' + Date.now(),
-          razorpaySignature: 'sim_sig',
-          paymentMode: rzpData.amountInRupees === 1 ? 'TEST' : 'RAZORPAY_UPI',
+          razorpayPaymentId: 'pay_pending_' + Date.now(),
+          razorpaySignature: 'pending_verification',
+          paymentMode: 'DIRECT_UPI',
         });
         const rec = await cartOrderApi.getReceipt(order.id);
         setReceipt(rec);
         onClearCart();
-        onNotify('success', `Razorpay Test Order ${verifyRes.orderCode} verified & logged!`);
+        onNotify('success', `Order ${order.orderCode} placed! Awaiting Admin/Owner payment verification.`);
         return;
       }
 
@@ -227,7 +229,11 @@ export default function CartDrawer({
             const rec = await cartOrderApi.getReceipt(order.id);
             setReceipt(rec);
             onClearCart();
-            onNotify('success', `Payment verified! Order ${verifyRes.orderCode} logged.`);
+            if (verifyRes.paymentVerified) {
+              onNotify('success', `Payment Verified! Order ${verifyRes.orderCode} confirmed.`);
+            } else {
+              onNotify('success', `Order ${verifyRes.orderCode} placed! Pending verification.`);
+            }
           } catch (e) {
             onNotify('error', e.message);
           }
@@ -266,14 +272,26 @@ export default function CartDrawer({
         {/* Receipt View */}
         {receipt ? (
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
-            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-center">
-              <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-400" />
+            <div
+              className={`rounded-2xl border p-4 text-center ${
+                receipt.paymentVerified
+                  ? 'border-emerald-500/40 bg-emerald-500/10'
+                  : 'border-amber-500/40 bg-amber-500/10'
+              }`}
+            >
+              <CheckCircle2
+                className={`mx-auto h-10 w-10 ${
+                  receipt.paymentVerified ? 'text-emerald-400' : 'text-amber-400'
+                }`}
+              />
               <div className="mt-2 font-display text-lg font-bold text-[#FAF3E8]">
-                Order Confirmed & Paid!
+                {receipt.paymentVerified ? 'Paid & Verified!' : 'Order Placed — Payment Pending Verification'}
               </div>
-              <div className="text-xs text-emerald-300 font-mono mt-1">{receipt.orderCode}</div>
+              <div className="text-xs text-[#F5A623] font-mono mt-1">{receipt.orderCode}</div>
               <div className="mt-1 text-xs text-[#FAF3E8]/70">
-                Logged to Month Ledger: <span className="font-bold text-[#F5A623]">{receipt.monthKey}</span>
+                {receipt.paymentVerified
+                  ? `Logged to Month Ledger: ${receipt.monthKey}`
+                  : 'Owner/Admin has been notified and will verify your payment shortly.'}
               </div>
             </div>
 
@@ -585,11 +603,11 @@ export default function CartDrawer({
               <button
                 type="button"
                 disabled={submitting}
-                onClick={handleSimulatePayment}
+                onClick={handlePlacePendingOrder}
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#F5A623]/40 bg-[#D9381E] py-2.5 text-xs font-bold text-white hover:bg-[#e5462b] disabled:opacity-50"
               >
                 <Zap className="h-4 w-4 text-[#F5A623]" />
-                Confirm UPI / Place Paid Order
+                Place Order (Pay via UPI QR / Cash)
               </button>
             </div>
           </div>

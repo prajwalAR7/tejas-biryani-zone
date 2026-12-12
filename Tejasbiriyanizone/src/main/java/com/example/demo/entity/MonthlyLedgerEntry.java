@@ -43,8 +43,24 @@ public class MonthlyLedgerEntry {
     @Column(nullable = false)
     private String orderType;
 
+    @Column(length = 500)
+    private String deliveryAddress;
+
+    private String coordinates;
+
+    @Column(length = 1500)
+    private String itemizedDetails;
+
     @Column(nullable = false)
     private String paymentMode;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private String paymentVerificationStatus = "VERIFIED";
+
+    @Column(nullable = false)
+    @Builder.Default
+    private String deliveryStage = "ORDER_PLACED";
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;

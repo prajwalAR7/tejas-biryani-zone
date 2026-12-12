@@ -9,3 +9,4 @@ org.eclipse.core.runtime.CoreException: Can't read Maven project
 	at org.eclipse.m2e.editor.pom.MavenPomEditor$4.run(MavenPomEditor.java:1029)
 	at org.eclipse.core.internal.jobs.Worker.run(Worker.java:63)
 2026-12-09 13:58:28,574 [Worker-1: Loading available Gradle versions] INFO  o.e.b.c.i.u.g.PublishedGradleVersions - Gradle version information cache is up-to-date. Trying to read.
+2026-12-12 11:33:36,880 [Worker-1: Loading available Gradle versions] INFO  o.e.b.c.i.u.g.PublishedGradleVersions - Gradle version information cache is out-of-date. Trying to update.
