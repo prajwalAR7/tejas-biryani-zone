@@ -6,7 +6,6 @@ import com.example.demo.entity.KitchenOperationState;
 import com.example.demo.exception.BadRequestException;
 import com.example.demo.repository.CustomerOrderRepository;
 import com.example.demo.repository.KitchenOperationStateRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,12 +15,19 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 public class KitchenService {
 
     private final CustomerOrderRepository orderRepository;
     private final KitchenOperationStateRepository kitchenStateRepository;
     private final OrderService orderService;
+
+    public KitchenService(CustomerOrderRepository orderRepository,
+                          KitchenOperationStateRepository kitchenStateRepository,
+                          OrderService orderService) {
+        this.orderRepository = orderRepository;
+        this.kitchenStateRepository = kitchenStateRepository;
+        this.orderService = orderService;
+    }
 
     public List<CustomerOrder> getActiveKotQueue() {
         return orderRepository.findByKotStatusInOrderByCreatedAtAsc(List.of("NEW", "PREPARING", "READY"));

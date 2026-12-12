@@ -5,7 +5,6 @@ import com.example.demo.entity.MonthlyLedgerEntry;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.CustomerOrderRepository;
 import com.example.demo.repository.MonthlyLedgerEntryRepository;
-import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
@@ -20,7 +19,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class LedgerService {
 
     private static final DateTimeFormatter MONTH_KEY_FMT = DateTimeFormatter.ofPattern("MMM-yyyy", Locale.ENGLISH);
@@ -28,6 +26,11 @@ public class LedgerService {
 
     private final MonthlyLedgerEntryRepository ledgerRepository;
     private final CustomerOrderRepository orderRepository;
+
+    public LedgerService(MonthlyLedgerEntryRepository ledgerRepository, CustomerOrderRepository orderRepository) {
+        this.ledgerRepository = ledgerRepository;
+        this.orderRepository = orderRepository;
+    }
 
     @Transactional
     public MonthlyLedgerEntry syncOrderToLedger(CustomerOrder order) {

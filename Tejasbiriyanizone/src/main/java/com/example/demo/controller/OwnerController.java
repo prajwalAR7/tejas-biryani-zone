@@ -3,7 +3,6 @@ package com.example.demo.controller;
 import com.example.demo.dto.OwnerDtos;
 import com.example.demo.service.OwnerService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -12,10 +11,13 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-@RequiredArgsConstructor
 public class OwnerController {
 
     private final OwnerService ownerService;
+
+    public OwnerController(OwnerService ownerService) {
+        this.ownerService = ownerService;
+    }
 
     // 58. POST /api/owner/auth/verify-pin
     @PostMapping("/owner/auth/verify-pin")

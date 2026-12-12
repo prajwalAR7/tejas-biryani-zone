@@ -6,7 +6,6 @@ import com.example.demo.entity.RiderLocationHistory;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.CustomerOrderRepository;
 import com.example.demo.repository.RiderLocationHistoryRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,11 +13,15 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor
 public class DeliveryService {
 
     private final CustomerOrderRepository orderRepository;
     private final RiderLocationHistoryRepository historyRepository;
+
+    public DeliveryService(CustomerOrderRepository orderRepository, RiderLocationHistoryRepository historyRepository) {
+        this.orderRepository = orderRepository;
+        this.historyRepository = historyRepository;
+    }
 
     @Transactional
     public Map<String, Object> updateRiderLocation(Long orderId, Long riderId, String riderName, DeliveryDtos.RiderLocationRequest req) {

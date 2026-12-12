@@ -7,7 +7,6 @@ import com.example.demo.exception.BadRequestException;
 import com.example.demo.repository.CustomerOrderRepository;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
-import lombok.RequiredArgsConstructor;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor
 public class PaymentService {
 
     private static final DateTimeFormatter MONTH_KEY_FMT = DateTimeFormatter.ofPattern("MMM-yyyy", Locale.ENGLISH);
@@ -30,6 +28,12 @@ public class PaymentService {
     private final CustomerOrderRepository orderRepository;
     private final OrderService orderService;
     private final LedgerService ledgerService;
+
+    public PaymentService(CustomerOrderRepository orderRepository, OrderService orderService, LedgerService ledgerService) {
+        this.orderRepository = orderRepository;
+        this.orderService = orderService;
+        this.ledgerService = ledgerService;
+    }
 
     @Value("${razorpay.key.id}")
     private String razorpayKeyId;

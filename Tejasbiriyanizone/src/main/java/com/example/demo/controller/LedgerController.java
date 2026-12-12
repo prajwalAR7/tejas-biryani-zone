@@ -2,7 +2,6 @@ package com.example.demo.controller;
 
 import com.example.demo.entity.MonthlyLedgerEntry;
 import com.example.demo.service.LedgerService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,10 +12,13 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ledger")
-@RequiredArgsConstructor
 public class LedgerController {
 
     private final LedgerService ledgerService;
+
+    public LedgerController(LedgerService ledgerService) {
+        this.ledgerService = ledgerService;
+    }
 
     // 33. GET /api/ledger/months
     @GetMapping("/months")

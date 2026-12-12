@@ -5,18 +5,21 @@ import com.example.demo.entity.CustomerOrder;
 import com.example.demo.service.AuthService;
 import com.example.demo.service.OrderService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/billing")
-@RequiredArgsConstructor
 public class BillingController {
 
     private final OrderService orderService;
     private final AuthService authService;
+
+    public BillingController(OrderService orderService, AuthService authService) {
+        this.orderService = orderService;
+        this.authService = authService;
+    }
 
     @PostMapping("/manual-bills")
     public ResponseEntity<CustomerOrder> createManualBill(

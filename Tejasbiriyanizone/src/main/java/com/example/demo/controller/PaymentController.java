@@ -4,18 +4,21 @@ import com.example.demo.dto.PaymentDtos;
 import com.example.demo.service.AuthService;
 import com.example.demo.service.PaymentService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payments")
-@RequiredArgsConstructor
 public class PaymentController {
 
     private final PaymentService paymentService;
     private final AuthService authService;
+
+    public PaymentController(PaymentService paymentService, AuthService authService) {
+        this.paymentService = paymentService;
+        this.authService = authService;
+    }
 
     // 26. POST /api/payments/razorpay/create-order
     @PostMapping("/razorpay/create-order")

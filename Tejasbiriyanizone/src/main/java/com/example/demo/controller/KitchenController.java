@@ -5,7 +5,6 @@ import com.example.demo.entity.CustomerOrder;
 import com.example.demo.entity.KitchenOperationState;
 import com.example.demo.service.KitchenService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,10 +12,13 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/kitchen")
-@RequiredArgsConstructor
 public class KitchenController {
 
     private final KitchenService kitchenService;
+
+    public KitchenController(KitchenService kitchenService) {
+        this.kitchenService = kitchenService;
+    }
 
     // 42. GET /api/kitchen/queue
     @GetMapping("/queue")

@@ -6,7 +6,6 @@ import com.example.demo.entity.CustomerOrder;
 import com.example.demo.service.AuthService;
 import com.example.demo.service.OrderService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,11 +15,15 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
-@RequiredArgsConstructor
 public class OrderController {
 
     private final OrderService orderService;
     private final AuthService authService;
+
+    public OrderController(OrderService orderService, AuthService authService) {
+        this.orderService = orderService;
+        this.authService = authService;
+    }
 
     // 16. POST /api/orders
     @PostMapping

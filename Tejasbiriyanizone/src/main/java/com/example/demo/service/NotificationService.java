@@ -4,8 +4,8 @@ import com.example.demo.entity.CustomerOrder;
 import com.example.demo.entity.OrderItem;
 import com.example.demo.entity.OrderNotification;
 import com.example.demo.repository.OrderNotificationRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -14,11 +14,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
-@Slf4j
 public class NotificationService {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
+
     private final OrderNotificationRepository notificationRepository;
+
+    public NotificationService(OrderNotificationRepository notificationRepository) {
+        this.notificationRepository = notificationRepository;
+    }
 
     @Value("${tejas.notify.owner-phone:9019722495}")
     private String ownerPhone;

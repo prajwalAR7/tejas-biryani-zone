@@ -4,7 +4,6 @@ import com.example.demo.entity.OrderNotification;
 import com.example.demo.service.AuthService;
 import com.example.demo.service.DeliveryService;
 import com.example.demo.service.NotificationService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,12 +11,19 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/alerts")
-@RequiredArgsConstructor
 public class AlertController {
 
     private final DeliveryService deliveryService;
     private final NotificationService notificationService;
     private final AuthService authService;
+
+    public AlertController(DeliveryService deliveryService,
+                           NotificationService notificationService,
+                           AuthService authService) {
+        this.deliveryService = deliveryService;
+        this.notificationService = notificationService;
+        this.authService = authService;
+    }
 
     @GetMapping("/live-feed")
     public List<Map<String, Object>> getLiveFeed(@RequestHeader("Authorization") String authHeader) {

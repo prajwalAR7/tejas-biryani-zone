@@ -3,7 +3,6 @@ package com.example.demo.service;
 import com.example.demo.entity.CustomerOrder;
 import com.example.demo.entity.OrderItem;
 import com.example.demo.repository.CustomerOrderRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -14,10 +13,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class OwnerService {
 
     private static final DateTimeFormatter MONTH_KEY_FMT = DateTimeFormatter.ofPattern("MMM-yyyy", Locale.ENGLISH);
@@ -43,6 +40,11 @@ public class OwnerService {
     @Value("${tejas.branch.gstin:29AABCT1234F1Z5}")
     private String branchGstin;
 
+    public OwnerService(CustomerOrderRepository orderRepository, JdbcTemplate jdbcTemplate) {
+        this.orderRepository = orderRepository;
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
     public Map<String, Object> verifyPin(String pin) {
         boolean isOwner = ownerPin.equals(pin);
         boolean isKitchen = kitchenPin.equals(pin);
@@ -57,19 +59,19 @@ public class OwnerService {
         LocalDate today = LocalDate.now();
         String currentMonthKey = LocalDateTime.now().format(MONTH_KEY_FMT);
 
-        BigDecimal todayRevenue = paid.stream()
-                .filter(o -> o.getPaidAt() != null && o.getPaidAt().toLocalDate().equals(today))
-                .map(CustomerOrder::getGrandTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal todayRevenue = BigDecimal.ZERO;
+        BigDecimal monthRevenue = BigDecimal.ZERO;
+        BigDecimal totalRevenue = BigDecimal.ZERO;
 
-        BigDecimal monthRevenue = paid.stream()
-                .filter(o -> currentMonthKey.equalsIgnoreCase(o.getMonthKey()))
-                .map(CustomerOrder::getGrandTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        BigDecimal totalRevenue = paid.stream()
-                .map(CustomerOrder::getGrandTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        for (CustomerOrder o : paid) {
+            totalRevenue = totalRevenue.add(o.getGrandTotal());
+            if (o.getPaidAt() != null && o.getPaidAt().toLocalDate().equals(today)) {
+                todayRevenue = todayRevenue.add(o.getGrandTotal());
+            }
+            if (currentMonthKey.equalsIgnoreCase(o.getMonthKey())) {
+                monthRevenue = monthRevenue.add(o.getGrandTotal());
+            }
+        }
 
         BigDecimal aov = paid.isEmpty() ? BigDecimal.ZERO
                 : totalRevenue.divide(BigDecimal.valueOf(paid.size()), 2, RoundingMode.HALF_UP);
@@ -96,33 +98,39 @@ public class OwnerService {
             }
         }
 
-        return qtyMap.entrySet().stream()
-                .sorted((a, b) -> Integer.compare(b.getValue()[0], a.getValue()[0]))
-                .limit(limit)
-                .map(e -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("itemName", e.getKey());
-                    m.put("quantitySold", e.getValue()[0]);
-                    m.put("revenue", revMap.getOrDefault(e.getKey(), BigDecimal.ZERO));
-                    return m;
-                })
-                .collect(Collectors.toList());
+        List<Map.Entry<String, int[]>> sorted = new ArrayList<>(qtyMap.entrySet());
+        sorted.sort((a, b) -> Integer.compare(b.getValue()[0], a.getValue()[0]));
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        int count = 0;
+        for (Map.Entry<String, int[]> e : sorted) {
+            if (count++ >= limit) break;
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("itemName", e.getKey());
+            m.put("quantitySold", e.getValue()[0]);
+            m.put("revenue", revMap.getOrDefault(e.getKey(), BigDecimal.ZERO));
+            result.add(m);
+        }
+        return result;
     }
 
     public Map<String, BigDecimal> getPaymentBreakdown() {
         List<CustomerOrder> paid = orderRepository.findByStatusIgnoreCase("PAID");
-        return paid.stream()
-                .collect(Collectors.groupingBy(
-                        o -> o.getPaymentMode() != null ? o.getPaymentMode() : "UNKNOWN",
-                        LinkedHashMap::new,
-                        Collectors.mapping(CustomerOrder::getGrandTotal, Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))
-                ));
+        Map<String, BigDecimal> breakdown = new LinkedHashMap<>();
+        for (CustomerOrder o : paid) {
+            String mode = o.getPaymentMode() != null ? o.getPaymentMode() : "UNKNOWN";
+            breakdown.merge(mode, o.getGrandTotal(), BigDecimal::add);
+        }
+        return breakdown;
     }
 
     public Map<String, Long> getOrderTypeBreakdown() {
         List<CustomerOrder> paid = orderRepository.findByStatusIgnoreCase("PAID");
-        return paid.stream()
-                .collect(Collectors.groupingBy(CustomerOrder::getOrderType, LinkedHashMap::new, Collectors.counting()));
+        Map<String, Long> breakdown = new LinkedHashMap<>();
+        for (CustomerOrder o : paid) {
+            breakdown.merge(o.getOrderType(), 1L, Long::sum);
+        }
+        return breakdown;
     }
 
     public Map<String, Object> getBranchInfo() {

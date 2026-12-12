@@ -4,17 +4,19 @@ import com.example.demo.dto.CartDtos;
 import com.example.demo.entity.ChargesConfig;
 import com.example.demo.service.CartService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/cart")
-@RequiredArgsConstructor
 public class CartController {
 
     private final CartService cartService;
+
+    public CartController(CartService cartService) {
+        this.cartService = cartService;
+    }
 
     // 10. POST /api/cart/quote
     @PostMapping("/quote")

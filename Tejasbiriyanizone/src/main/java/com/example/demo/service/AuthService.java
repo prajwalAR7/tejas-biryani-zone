@@ -5,7 +5,6 @@ import com.example.demo.entity.AppUser;
 import com.example.demo.exception.BadRequestException;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.AppUserRepository;
-import lombok.RequiredArgsConstructor;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -20,10 +19,13 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor
 public class AuthService {
 
     private final AppUserRepository userRepository;
+
+    public AuthService(AppUserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     @Value("${tejas.jwt.secret:tbz_vignana_nagar_super_secret_key_2026}")
     private String jwtSecret;

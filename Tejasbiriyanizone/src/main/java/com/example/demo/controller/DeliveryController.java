@@ -5,7 +5,6 @@ import com.example.demo.entity.CustomerOrder;
 import com.example.demo.service.AuthService;
 import com.example.demo.service.DeliveryService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,11 +12,15 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/delivery")
-@RequiredArgsConstructor
 public class DeliveryController {
 
     private final DeliveryService deliveryService;
     private final AuthService authService;
+
+    public DeliveryController(DeliveryService deliveryService, AuthService authService) {
+        this.deliveryService = deliveryService;
+        this.authService = authService;
+    }
 
     @PostMapping("/orders/{orderId}/location")
     public Map<String, Object> updateRiderLocation(

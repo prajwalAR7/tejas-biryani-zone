@@ -8,7 +8,6 @@ import com.example.demo.exception.BadRequestException;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.ChargesConfigRepository;
 import com.example.demo.repository.MenuItemRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +16,15 @@ import java.math.RoundingMode;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor
 public class CartService {
 
     private final MenuItemRepository menuItemRepository;
     private final ChargesConfigRepository chargesConfigRepository;
+
+    public CartService(MenuItemRepository menuItemRepository, ChargesConfigRepository chargesConfigRepository) {
+        this.menuItemRepository = menuItemRepository;
+        this.chargesConfigRepository = chargesConfigRepository;
+    }
 
     public ChargesConfig getChargesConfig() {
         return chargesConfigRepository.findById(1L)

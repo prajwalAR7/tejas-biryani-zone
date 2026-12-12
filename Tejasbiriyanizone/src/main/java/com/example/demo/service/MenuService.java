@@ -5,58 +5,83 @@ import com.example.demo.entity.MenuItem;
 import com.example.demo.entity.MenuVariant;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.MenuItemRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class MenuService {
 
     private final MenuItemRepository menuItemRepository;
 
+    public MenuService(MenuItemRepository menuItemRepository) {
+        this.menuItemRepository = menuItemRepository;
+    }
+
     public List<MenuItem> getMenuItems(String category, Boolean isVeg, Boolean available, String search) {
-        return menuItemRepository.findAll().stream()
-                .filter(item -> category == null || category.isBlank() || item.getCategory().equalsIgnoreCase(category.trim()))
-                .filter(item -> isVeg == null || item.isVeg() == isVeg)
-                .filter(item -> available == null || item.isAvailable() == available)
-                .filter(item -> {
-                    if (search == null || search.isBlank()) return true;
-                    String q = search.trim().toLowerCase();
-                    return item.getName().toLowerCase().contains(q)
-                            || (item.getDescription() != null && item.getDescription().toLowerCase().contains(q))
-                            || item.getCategory().toLowerCase().contains(q);
-                })
-                .sorted(Comparator.comparing(MenuItem::getCategory).thenComparing(MenuItem::getId))
-                .collect(Collectors.toList());
+        List<MenuItem> filtered = new ArrayList<>();
+        String q = search != null && !search.isBlank() ? search.trim().toLowerCase() : null;
+
+        for (MenuItem item : menuItemRepository.findAll()) {
+            if (category != null && !category.isBlank() && !item.getCategory().equalsIgnoreCase(category.trim())) {
+                continue;
+            }
+            if (isVeg != null && item.isVeg() != isVeg) {
+                continue;
+            }
+            if (available != null && item.isAvailable() != available) {
+                continue;
+            }
+            if (q != null) {
+                boolean matchName = item.getName().toLowerCase().contains(q);
+                boolean matchDesc = item.getDescription() != null && item.getDescription().toLowerCase().contains(q);
+                boolean matchCat = item.getCategory().toLowerCase().contains(q);
+                if (!matchName && !matchDesc && !matchCat) {
+                    continue;
+                }
+            }
+            filtered.add(item);
+        }
+
+        filtered.sort((a, b) -> {
+            int catCmp = a.getCategory().compareToIgnoreCase(b.getCategory());
+            if (catCmp != 0) return catCmp;
+            return Long.compare(a.getId(), b.getId());
+        });
+        return filtered;
     }
 
     public List<Map<String, Object>> getCategoriesWithCounts() {
-        Map<String, Long> counts = menuItemRepository.findAll().stream()
-                .collect(Collectors.groupingBy(MenuItem::getCategory, LinkedHashMap::new, Collectors.counting()));
+        Map<String, Long> counts = new LinkedHashMap<>();
+        for (MenuItem item : menuItemRepository.findAll()) {
+            counts.merge(item.getCategory(), 1L, Long::sum);
+        }
 
-        return counts.entrySet().stream()
-                .map(entry -> {
-                    Map<String, Object> map = new LinkedHashMap<>();
-                    map.put("category", entry.getKey());
-                    map.put("itemCount", entry.getValue());
-                    return map;
-                })
-                .collect(Collectors.toList());
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map.Entry<String, Long> entry : counts.entrySet()) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("category", entry.getKey());
+            map.put("itemCount", entry.getValue());
+            result.add(map);
+        }
+        return result;
     }
 
     public Map<String, List<MenuItem>> getMenuGroupedByCategory() {
-        return menuItemRepository.findAll().stream()
-                .sorted(Comparator.comparing(MenuItem::getId))
-                .collect(Collectors.groupingBy(MenuItem::getCategory, LinkedHashMap::new, Collectors.toList()));
+        List<MenuItem> all = new ArrayList<>(menuItemRepository.findAll());
+        all.sort(Comparator.comparingLong(MenuItem::getId));
+
+        Map<String, List<MenuItem>> grouped = new LinkedHashMap<>();
+        for (MenuItem item : all) {
+            grouped.computeIfAbsent(item.getCategory(), k -> new ArrayList<>()).add(item);
+        }
+        return grouped;
     }
 
     public MenuItem getTestChocolateItem() {
         return menuItemRepository.findFirstByIsTestItemTrue()
-                .orElseThrow(() -> new ResourceNotFoundException("Test Chocolate item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Mini Chocolate Bite item not found"));
     }
 
     public MenuItem getMenuItemById(Long id) {

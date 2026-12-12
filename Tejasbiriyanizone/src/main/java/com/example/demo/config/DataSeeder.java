@@ -4,7 +4,6 @@ import com.example.demo.entity.*;
 import com.example.demo.repository.*;
 import com.example.demo.service.AuthService;
 import com.example.demo.service.LedgerService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +13,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
-@RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 
     private final MenuItemRepository menuItemRepository;
@@ -24,6 +22,22 @@ public class DataSeeder implements CommandLineRunner {
     private final AppUserRepository userRepository;
     private final AuthService authService;
     private final LedgerService ledgerService;
+
+    public DataSeeder(MenuItemRepository menuItemRepository,
+                      ChargesConfigRepository chargesConfigRepository,
+                      KitchenOperationStateRepository kitchenStateRepository,
+                      CustomerOrderRepository orderRepository,
+                      AppUserRepository userRepository,
+                      AuthService authService,
+                      LedgerService ledgerService) {
+        this.menuItemRepository = menuItemRepository;
+        this.chargesConfigRepository = chargesConfigRepository;
+        this.kitchenStateRepository = kitchenStateRepository;
+        this.orderRepository = orderRepository;
+        this.userRepository = userRepository;
+        this.authService = authService;
+        this.ledgerService = ledgerService;
+    }
 
     @Override
     @Transactional

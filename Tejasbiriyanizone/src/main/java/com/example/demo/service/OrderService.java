@@ -9,7 +9,6 @@ import com.example.demo.exception.BadRequestException;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.AppUserRepository;
 import com.example.demo.repository.CustomerOrderRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +21,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class OrderService {
 
     private static final DateTimeFormatter ORDER_DATE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
@@ -33,6 +31,16 @@ public class OrderService {
     private final CartService cartService;
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
+
+    public OrderService(CustomerOrderRepository orderRepository, AppUserRepository userRepository,
+                        CartService cartService, LedgerService ledgerService,
+                        NotificationService notificationService) {
+        this.orderRepository = orderRepository;
+        this.userRepository = userRepository;
+        this.cartService = cartService;
+        this.ledgerService = ledgerService;
+        this.notificationService = notificationService;
+    }
 
     @Value("${tejas.branch.name:Tejas Biryani Zone}")
     private String branchName;
