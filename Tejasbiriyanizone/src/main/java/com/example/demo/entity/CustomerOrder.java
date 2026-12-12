@@ -24,6 +24,8 @@ public class CustomerOrder {
     @Column(nullable = false, unique = true)
     private String orderCode;
 
+    private Long customerId;
+
     @Column(nullable = false)
     private String customerName;
 
@@ -32,6 +34,14 @@ public class CustomerOrder {
 
     @Column(length = 500)
     private String deliveryAddress;
+
+    private Double latitude;
+    private Double longitude;
+
+    @Column(length = 300)
+    private String locationNotes;
+
+    private String deliveryPinLabel;
 
     private String tableNumber;
 
@@ -75,15 +85,48 @@ public class CustomerOrder {
 
     @Column(nullable = false)
     @Builder.Default
-    private String paymentStatus = "PENDING"; // PENDING, PAID, FAILED, REFUNDED
+    private String paymentStatus = "PENDING"; // PENDING, PAID, VERIFIED, FAILED, REFUNDED
 
-    private String paymentMode; // RAZORPAY_UPI, CARD, CASH, TEST, UPI_COUNTER
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean paymentVerified = false;
+
+    private String verifiedBy;
+    private LocalDateTime verifiedAt;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean isManualBill = false;
+
+    private String paymentMode; // RAZORPAY_UPI, CARD, CASH, DIRECT_UPI, UPI_COUNTER
 
     private String razorpayOrderId;
     private String razorpayPaymentId;
     private String razorpaySignature;
 
     private String monthKey; // MMM-yyyy e.g. Dec-2026
+
+    @Column(nullable = false)
+    @Builder.Default
+    private String deliveryStage = "ORDER_PLACED"; // ORDER_PLACED, PAYMENT_VERIFIED, PACKING_DONE, OUT_FOR_DELIVERY, DELIVERED, CANCELLED
+
+    private LocalDateTime placedAt;
+    private LocalDateTime paymentVerifiedAt;
+    private LocalDateTime packingDoneAt;
+    private LocalDateTime outForDeliveryAt;
+    private LocalDateTime deliveredAt;
+
+    private Long assignedDeliveryBoyId;
+    private String assignedDeliveryBoyName;
+    private Double riderLat;
+    private Double riderLng;
+    private Double riderHeading;
+    private Double riderSpeed;
+    private LocalDateTime riderLastUpdatedAt;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean alertRead = false;
 
     @Column(length = 500)
     private String notes;

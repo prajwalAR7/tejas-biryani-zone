@@ -10,6 +10,14 @@ const http = axios.create({
   },
 });
 
+http.interceptors.request.use((config) => {
+  const token = localStorage.getItem('tbz_auth_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 http.interceptors.response.use(
   (response) => response.data,
   (error) => {

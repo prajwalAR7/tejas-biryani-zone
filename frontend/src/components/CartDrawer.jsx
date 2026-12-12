@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Trash2, Plus, Minus, Tag, CreditCard, Zap, CheckCircle2, Receipt, Loader2, QrCode, ExternalLink, Copy } from 'lucide-react';
+import { X, Trash2, Plus, Minus, Tag, CreditCard, Zap, CheckCircle2, Receipt, Loader2, QrCode, ExternalLink, Copy, MapPin } from 'lucide-react';
 import { cartOrderApi } from '../api/cartOrderApi';
 import { paymentLedgerApi } from '../api/paymentLedgerApi';
 
@@ -10,9 +10,11 @@ export default function CartDrawer({
   isOpen,
   onClose,
   cartItems,
+  currentUser,
   onUpdateQty,
   onRemoveItem,
   onClearCart,
+  onTrackOrder,
   onNotify,
 }) {
   const [orderType, setOrderType] = useState('TAKEAWAY');
@@ -24,11 +26,25 @@ export default function CartDrawer({
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [latitude, setLatitude] = useState(null);
+  const [longitude, setLongitude] = useState(null);
+  const [locationNotes, setLocationNotes] = useState('');
+  const [deliveryPinLabel, setDeliveryPinLabel] = useState('');
   const [tableNumber, setTableNumber] = useState('');
   const [notes, setNotes] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState(null);
+
+  useEffect(() => {
+    if (currentUser) {
+      if (!customerName && currentUser.fullName) setCustomerName(currentUser.fullName);
+      if (!customerPhone && currentUser.phone) setCustomerPhone(currentUser.phone);
+      if (!deliveryAddress && currentUser.savedAddresses?.length > 0) {
+        setDeliveryAddress(currentUser.savedAddresses[0]);
+      }
+    }
+  }, [currentUser, customerName, customerPhone, deliveryAddress]);
 
   useEffect(() => {
     if (!isOpen || cartItems.length === 0) {
@@ -103,6 +119,26 @@ export default function CartDrawer({
     }
   };
 
+  const handleUseMyGps = () => {
+    if (!navigator.geolocation) {
+      onNotify('error', 'Geolocation is not supported by your browser');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(pos.coords.latitude);
+        setLongitude(pos.coords.longitude);
+        setDeliveryPinLabel('Current GPS Pin');
+        if (!deliveryAddress.trim()) {
+          setDeliveryAddress(`GPS Pin (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}), Bengaluru`);
+        }
+        onNotify('success', 'GPS location captured for delivery!');
+      },
+      (err) => onNotify('error', 'Unable to capture GPS: ' + err.message),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   const createPendingOrder = async () => {
     if (!customerName.trim() || !customerPhone.trim()) {
       throw new Error('Please enter customer name and phone number');
@@ -111,10 +147,15 @@ export default function CartDrawer({
       throw new Error('Please enter delivery address for DELIVERY orders');
     }
     return cartOrderApi.createOrder({
+      customerId: currentUser?.id || undefined,
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
       orderType,
       deliveryAddress: deliveryAddress.trim() || undefined,
+      latitude: latitude || undefined,
+      longitude: longitude || undefined,
+      locationNotes: locationNotes.trim() || undefined,
+      deliveryPinLabel: deliveryPinLabel.trim() || undefined,
       tableNumber: tableNumber.trim() || undefined,
       promoCode: appliedPromo || undefined,
       notes: notes.trim() || undefined,
@@ -272,15 +313,30 @@ export default function CartDrawer({
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                setReceipt(null);
-                onClose();
-              }}
-              className="w-full rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A]"
-            >
-              Done
-            </button>
+            <div className="flex gap-2">
+              {onTrackOrder && (
+                <button
+                  onClick={() => {
+                    const code = receipt.orderCode;
+                    setReceipt(null);
+                    onClose();
+                    onTrackOrder(code);
+                  }}
+                  className="flex-1 rounded-xl border border-[#F5A623] bg-[#2D1910] py-3 text-sm font-bold text-[#F5A623]"
+                >
+                  Track Live
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  setReceipt(null);
+                  onClose();
+                }}
+                className="flex-1 rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A]"
+              >
+                Done
+              </button>
+            </div>
           </div>
         ) : cartItems.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-[#FAF3E8]/60">
@@ -388,13 +444,37 @@ export default function CartDrawer({
                 className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2.5 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
               />
               {orderType === 'DELIVERY' && (
-                <textarea
-                  rows={2}
-                  value={deliveryAddress}
-                  onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder="Vignana Nagar / Bengaluru Delivery Address *"
-                  className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
-                />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] text-[#FAF3E8]/65">Delivery Location</span>
+                    <button
+                      type="button"
+                      onClick={handleUseMyGps}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#F5A623]/40 bg-[#2D1910] px-2.5 py-1 text-[11px] font-bold text-[#F5A623] hover:bg-[#F5A623] hover:text-[#1A0F0A]"
+                    >
+                      <MapPin className="h-3 w-3" /> Use My Current GPS Location
+                    </button>
+                  </div>
+                  {latitude != null && (
+                    <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 text-[11px] text-emerald-300">
+                      GPS Attached: {latitude.toFixed(5)}, {longitude.toFixed(5)}
+                    </div>
+                  )}
+                  <textarea
+                    rows={2}
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder="Vignana Nagar / Bengaluru Delivery Address *"
+                    className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={locationNotes}
+                    onChange={(e) => setLocationNotes(e.target.value)}
+                    placeholder="Landmark / Gate / Floor instructions"
+                    className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2 text-xs text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                  />
+                </div>
               )}
               {orderType === 'DINE_IN' && (
                 <input
@@ -441,7 +521,7 @@ export default function CartDrawer({
                     <span>₹{Number(quote.deliveryFee).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-[#FAF3E8]/80">
-                    <span>GST {quote.containsOnlyTestItem ? '(0% Test Item)' : '(5%)'}</span>
+                    <span>GST {quote.containsOnlyTestItem ? '(0%)' : '(5%)'}</span>
                     <span>₹{Number(quote.gstAmount).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between border-t border-[#F5A623]/20 pt-2 text-base font-bold text-[#F5A623]">
@@ -509,7 +589,7 @@ export default function CartDrawer({
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#F5A623]/40 bg-[#D9381E] py-2.5 text-xs font-bold text-white hover:bg-[#e5462b] disabled:opacity-50"
               >
                 <Zap className="h-4 w-4 text-[#F5A623]" />
-                Confirm UPI / Simulate Instant Payment (₹1 Test)
+                Confirm UPI / Place Paid Order
               </button>
             </div>
           </div>

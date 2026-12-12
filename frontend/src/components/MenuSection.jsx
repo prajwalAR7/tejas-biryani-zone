@@ -40,13 +40,6 @@ function MenuItemCard({ item, onAddToCart }) {
           </span>
         </div>
 
-        {item.testItem && (
-          <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#D9381E]/20 border border-[#D9381E]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#F5A623]">
-            <Sparkles className="h-3 w-3" />
-            0% GST · Payment & Ledger Test Item
-          </div>
-        )}
-
         <p className="mt-2 text-xs text-[#FAF3E8]/70 leading-relaxed">{item.description}</p>
 
         {/* Portion Variants */}
@@ -130,11 +123,10 @@ export default function MenuSection({ groupedMenu, loading, onAddToCart }) {
   const [openCategories, setOpenCategories] = useState({
     Biryanis: true,
     Starters: true,
-    'Test Items': true,
     Curries: false,
     Breads: false,
     Combos: true,
-    Desserts: false,
+    'Desserts & Beverages': true,
   });
 
   const toggleCategory = (cat) => {

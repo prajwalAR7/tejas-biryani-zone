@@ -6,21 +6,30 @@ import CartDrawer from './components/CartDrawer';
 import CateringTablesSection from './components/CateringTablesSection';
 import OrderTrackerModal from './components/OrderTrackerModal';
 import OwnerPortal from './components/OwnerPortal';
+import DeliveryPortal from './components/DeliveryPortal';
+import AuthModal from './components/AuthModal';
+import CustomerAccountModal from './components/CustomerAccountModal';
 import { menuApi } from './api/menuApi';
 import { kitchenOwnerApi } from './api/kitchenOwnerApi';
+import { authDeliveryApi } from './api/authDeliveryApi';
 import { FALLBACK_MENU_GROUPED } from './data/fallbackMenu';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 export default function App() {
-  const [activeView, setActiveView] = useState('storefront'); // storefront, bookings, owner
+  const [activeView, setActiveView] = useState('storefront'); // storefront, bookings, owner, delivery
   const [groupedMenu, setGroupedMenu] = useState(FALLBACK_MENU_GROUPED);
   const [handiState, setHandiState] = useState(null);
   const [backendOnline, setBackendOnline] = useState(false);
   const [loadingMenu, setLoadingMenu] = useState(true);
 
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+
   const [cartItems, setCartItems] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
+  const [trackerCode, setTrackerCode] = useState('');
   const [toast, setToast] = useState(null);
 
   const notify = useCallback((type, message) => {
@@ -53,6 +62,13 @@ export default function App() {
 
   useEffect(() => {
     loadStorefrontData();
+    const token = localStorage.getItem('tbz_auth_token');
+    if (token) {
+      authDeliveryApi
+        .me()
+        .then((user) => setCurrentUser(user))
+        .catch(() => localStorage.removeItem('tbz_auth_token'));
+    }
   }, [loadStorefrontData]);
 
   const handleAddToCart = (newItem) => {
@@ -73,34 +89,6 @@ export default function App() {
     notify('success', `Added ${newItem.itemName} (${newItem.variantName}) to cart`);
   };
 
-  const handleQuickTestChocolate = async () => {
-    try {
-      const item = await menuApi.getTestItem();
-      handleAddToCart({
-        menuItemId: item.id,
-        itemName: item.name,
-        variantName: 'Regular',
-        unitPrice: Number(item.basePrice),
-        quantity: 1,
-        spicePreference: 'NA',
-        isTestItem: true,
-      });
-      setCartOpen(true);
-    } catch {
-      const fallbackTest = FALLBACK_MENU_GROUPED['Test Items'][0];
-      handleAddToCart({
-        menuItemId: fallbackTest.id,
-        itemName: fallbackTest.name,
-        variantName: 'Regular',
-        unitPrice: 1,
-        quantity: 1,
-        spicePreference: 'NA',
-        isTestItem: true,
-      });
-      setCartOpen(true);
-    }
-  };
-
   const handleUpdateQty = (idx, nextQty) => {
     if (nextQty <= 0) {
       setCartItems((prev) => prev.filter((_, i) => i !== idx));
@@ -113,6 +101,18 @@ export default function App() {
     setCartItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const handleOpenTracker = (orderCode = '') => {
+    setTrackerCode(orderCode);
+    setTrackerOpen(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('tbz_auth_token');
+    setCurrentUser(null);
+    setActiveView('storefront');
+    notify('success', 'Signed out successfully');
+  };
+
   const cartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
@@ -121,8 +121,10 @@ export default function App() {
         activeView={activeView}
         setActiveView={setActiveView}
         cartCount={cartCount}
+        currentUser={currentUser}
         onOpenCart={() => setCartOpen(true)}
-        onOpenTracker={() => setTrackerOpen(true)}
+        onOpenTracker={handleOpenTracker}
+        onOpenAuthOrAccount={() => (currentUser ? setAccountOpen(true) : setAuthOpen(true))}
         backendOnline={backendOnline}
       />
 
@@ -131,7 +133,6 @@ export default function App() {
           <>
             <HeroBanner
               handiState={handiState}
-              onQuickTestChocolate={handleQuickTestChocolate}
               onScrollToMenu={() =>
                 document.getElementById('menu-section')?.scrollIntoView({ behavior: 'smooth' })
               }
@@ -148,8 +149,21 @@ export default function App() {
 
         {activeView === 'bookings' && <CateringTablesSection onNotify={notify} />}
 
+        {activeView === 'delivery' && (
+          <DeliveryPortal
+            currentUser={currentUser}
+            onOpenAuth={() => setAuthOpen(true)}
+            onNotify={notify}
+          />
+        )}
+
         {activeView === 'owner' && (
-          <OwnerPortal onNotify={notify} onRefreshStorefront={loadStorefrontData} />
+          <OwnerPortal
+            currentUser={currentUser}
+            onAuthSuccess={(u) => setCurrentUser(u)}
+            onNotify={notify}
+            onRefreshStorefront={loadStorefrontData}
+          />
         )}
       </main>
 
@@ -162,19 +176,42 @@ export default function App() {
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         cartItems={cartItems}
+        currentUser={currentUser}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onClearCart={() => setCartItems([])}
+        onTrackOrder={handleOpenTracker}
         onNotify={notify}
       />
 
       <OrderTrackerModal
         isOpen={trackerOpen}
         onClose={() => setTrackerOpen(false)}
+        initialOrderCode={trackerCode}
         onNotify={notify}
       />
 
-      {/* Toast Alert */}
+      <AuthModal
+        isOpen={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthSuccess={(user) => {
+          setCurrentUser(user);
+          if (user.role === 'DELIVERY') setActiveView('delivery');
+          else if (['ADMIN', 'OWNER'].includes(user.role)) setActiveView('owner');
+        }}
+        onNotify={notify}
+      />
+
+      <CustomerAccountModal
+        isOpen={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        user={currentUser}
+        onUserUpdated={(u) => setCurrentUser(u)}
+        onLogout={handleLogout}
+        onTrackOrder={handleOpenTracker}
+        onNotify={notify}
+      />
+
       {toast && (
         <div
           className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-2xl ${

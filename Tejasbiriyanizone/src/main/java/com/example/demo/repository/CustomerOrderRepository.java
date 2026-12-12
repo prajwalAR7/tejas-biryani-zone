@@ -13,6 +13,8 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
     List<CustomerOrder> findByCustomerPhoneOrderByCreatedAtDesc(String customerPhone);
     List<CustomerOrder> findByStatusIgnoreCase(String status);
     List<CustomerOrder> findByKotStatusInOrderByCreatedAtAsc(List<String> kotStatuses);
+    List<CustomerOrder> findByAssignedDeliveryBoyIdOrderByCreatedAtDesc(Long deliveryBoyId);
+    List<CustomerOrder> findTop30ByOrderByCreatedAtDesc();
 
     @Query("SELECT DISTINCT o.monthKey FROM CustomerOrder o WHERE o.monthKey IS NOT NULL")
     List<String> findDistinctMonthKeys();

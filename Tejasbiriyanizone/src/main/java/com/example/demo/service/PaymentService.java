@@ -187,17 +187,61 @@ public class PaymentService {
         return result;
     }
 
+    @Transactional
+    public Map<String, Object> verifyOrderPayment(Long orderId, String verifiedBy) {
+        CustomerOrder order = orderService.getOrderById(orderId);
+        LocalDateTime now = LocalDateTime.now();
+        order.setStatus("PAID");
+        order.setPaymentStatus("VERIFIED");
+        order.setPaymentVerified(true);
+        order.setVerifiedBy(verifiedBy);
+        order.setVerifiedAt(now);
+        if (order.getPaidAt() == null) order.setPaidAt(now);
+        if (order.getMonthKey() == null || order.getMonthKey().isBlank()) {
+            order.setMonthKey(now.format(MONTH_KEY_FMT));
+        }
+        if ("NONE".equals(order.getKotStatus())) {
+            order.setKotStatus("NEW");
+        }
+        if ("ORDER_PLACED".equals(order.getDeliveryStage())) {
+            order.setDeliveryStage("PAYMENT_VERIFIED");
+        }
+        if (order.getPaymentVerifiedAt() == null) {
+            order.setPaymentVerifiedAt(now);
+        }
+        orderRepository.save(order);
+        MonthlyLedgerEntry entry = ledgerService.syncOrderToLedger(order);
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("verified", true);
+        res.put("orderId", order.getId());
+        res.put("orderCode", order.getOrderCode());
+        res.put("paymentStatus", order.getPaymentStatus());
+        res.put("deliveryStage", order.getDeliveryStage());
+        res.put("monthKey", order.getMonthKey());
+        res.put("ledgerEntryId", entry.getId());
+        return res;
+    }
+
     private Map<String, Object> finalizePaidOrder(CustomerOrder order, String mode,
                                                   String rzpOrderId, String rzpPayId, String signature) {
         LocalDateTime now = LocalDateTime.now();
         order.setStatus("PAID");
-        order.setPaymentStatus("PAID");
+        order.setPaymentStatus("VERIFIED");
+        order.setPaymentVerified(true);
+        order.setVerifiedAt(now);
         order.setPaymentMode(mode);
         order.setRazorpayOrderId(rzpOrderId);
         order.setRazorpayPaymentId(rzpPayId);
         order.setRazorpaySignature(signature);
         order.setPaidAt(now);
         order.setMonthKey(now.format(MONTH_KEY_FMT));
+        if ("ORDER_PLACED".equals(order.getDeliveryStage())) {
+            order.setDeliveryStage("PAYMENT_VERIFIED");
+        }
+        if (order.getPaymentVerifiedAt() == null) {
+            order.setPaymentVerifiedAt(now);
+        }
         if ("NONE".equals(order.getKotStatus())) {
             order.setKotStatus("NEW");
         }

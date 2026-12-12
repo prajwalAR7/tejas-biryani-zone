@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import com.example.demo.dto.PaymentDtos;
+import com.example.demo.service.AuthService;
 import com.example.demo.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,7 @@ import java.util.Map;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final AuthService authService;
 
     // 26. POST /api/payments/razorpay/create-order
     @PostMapping("/razorpay/create-order")
@@ -59,5 +61,14 @@ public class PaymentController {
             @RequestBody Map<String, Object> payload,
             @RequestHeader(value = "X-Razorpay-Signature", required = false) String signature) {
         return paymentService.handleWebhook(payload, signature);
+    }
+
+    // PATCH /api/payments/{orderId}/verify
+    @PatchMapping("/{orderId}/verify")
+    public Map<String, Object> verifyOrderPayment(
+            @RequestHeader("Authorization") String authHeader,
+            @PathVariable Long orderId) {
+        AuthService.Claims claims = authService.requireRole(authHeader, "ADMIN", "OWNER");
+        return paymentService.verifyOrderPayment(orderId, claims.username());
     }
 }

@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import com.example.demo.dto.CartDtos;
 import com.example.demo.dto.OrderDtos;
 import com.example.demo.entity.CustomerOrder;
+import com.example.demo.service.AuthService;
 import com.example.demo.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class OrderController {
 
     private final OrderService orderService;
+    private final AuthService authService;
 
     // 16. POST /api/orders
     @PostMapping
@@ -83,5 +85,15 @@ public class OrderController {
     public ResponseEntity<Map<String, Object>> deleteOrder(@PathVariable Long id) {
         orderService.deleteOrder(id);
         return ResponseEntity.ok(Map.of("deleted", true, "id", id));
+    }
+
+    // PATCH /api/orders/{id}/delivery-stage
+    @PatchMapping("/{id}/delivery-stage")
+    public CustomerOrder updateDeliveryStage(
+            @RequestHeader("Authorization") String authHeader,
+            @PathVariable Long id,
+            @Valid @RequestBody OrderDtos.DeliveryStageRequest request) {
+        authService.requireRole(authHeader, "ADMIN", "OWNER", "DELIVERY");
+        return orderService.updateDeliveryStage(id, request);
     }
 }

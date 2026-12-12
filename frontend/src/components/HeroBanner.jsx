@@ -3,7 +3,6 @@ import { MapPin, Sparkles, Flame, CalendarDays, ShieldCheck, ExternalLink, Clock
 
 export default function HeroBanner({
   handiState,
-  onQuickTestChocolate,
   onScrollToMenu,
   onGoBookings,
   onGoOwner,
@@ -86,14 +85,6 @@ export default function HeroBanner({
               className="rounded-xl bg-[#F5A623] px-5 py-3 text-sm font-bold text-[#1A0F0A] shadow-lg shadow-[#F5A623]/25 hover:bg-[#f7b547] transition-all active:scale-95"
             >
               Explore Full Menu
-            </button>
-
-            <button
-              onClick={onQuickTestChocolate}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#F5A623]/50 bg-[#D9381E] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#D9381E]/25 hover:bg-[#e5462b] transition-all active:scale-95"
-            >
-              <Sparkles className="h-4 w-4 text-[#F5A623]" />
-              Quick ₹1 Test Chocolate
             </button>
 
             <button

@@ -14,17 +14,43 @@ import {
   ToggleLeft,
   ToggleRight,
   IndianRupee,
+  Bell,
+  Receipt,
+  MapPin,
+  ExternalLink,
+  Navigation,
 } from 'lucide-react';
 import { kitchenOwnerApi } from '../api/kitchenOwnerApi';
 import { paymentLedgerApi } from '../api/paymentLedgerApi';
 import { menuApi } from '../api/menuApi';
 import { cartOrderApi } from '../api/cartOrderApi';
+import { authDeliveryApi } from '../api/authDeliveryApi';
 
-export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
-  const [unlocked, setUnlocked] = useState(false);
-  const [role, setRole] = useState('');
-  const [pin, setPin] = useState('');
-  const [activeTab, setActiveTab] = useState('overview'); // overview, kot, ledger, menu
+export default function OwnerPortal({ currentUser, onAuthSuccess, onNotify, onRefreshStorefront }) {
+  const isStaffToken = currentUser && ['ADMIN', 'OWNER'].includes(currentUser.role);
+  const [unlocked, setUnlocked] = useState(Boolean(isStaffToken));
+  const [role, setRole] = useState(currentUser?.role || '');
+
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [activeTab, setActiveTab] = useState('alerts'); // alerts, manual_bill, overview, kot, ledger, menu
+
+  // Alerts & Delivery
+  const [alerts, setAlerts] = useState([]);
+  const [deliveryBoys, setDeliveryBoys] = useState([]);
+
+  // Manual Bill Form
+  const [manualBill, setManualBill] = useState({
+    customerName: '',
+    customerPhone: '',
+    orderType: 'TAKEAWAY',
+    deliveryAddress: '',
+    customDescription: 'Walk-in Biryani Order',
+    customAmount: '',
+    paymentMode: 'CASH',
+    paymentVerified: true,
+    notes: '',
+  });
 
   // Overview
   const [overview, setOverview] = useState(null);
@@ -53,9 +79,16 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
     veg: false,
   });
 
+  useEffect(() => {
+    if (isStaffToken) {
+      setUnlocked(true);
+      setRole(currentUser.role);
+    }
+  }, [isStaffToken, currentUser]);
+
   const loadAllOwnerData = useCallback(async () => {
     try {
-      const [ov, pay, types, queue, handi, months, menu, pending] = await Promise.all([
+      const [ov, pay, types, queue, handi, months, menu, pending, feed, riders] = await Promise.all([
         kitchenOwnerApi.getDashboardOverview(),
         kitchenOwnerApi.getPaymentBreakdown(),
         kitchenOwnerApi.getOrderTypes(),
@@ -64,6 +97,8 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
         paymentLedgerApi.getLedgerMonths(),
         menuApi.list(),
         cartOrderApi.listOrders({ status: 'PENDING' }),
+        authDeliveryApi.getLiveAlertsFeed().catch(() => []),
+        authDeliveryApi.getDeliveryBoys().catch(() => []),
       ]);
       setOverview(ov);
       setPaymentSplit(pay || {});
@@ -74,6 +109,8 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
       setLedgerMonths(months || []);
       setMenuItems(menu || []);
       setPendingOrders(pending || []);
+      setAlerts(feed || []);
+      setDeliveryBoys(riders || []);
       if (months?.length > 0 && !selectedMonth) {
         setSelectedMonth(months[months.length - 1].monthKey);
       }
@@ -105,17 +142,67 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
     loadMonth();
   }, [unlocked, selectedMonth, onNotify]);
 
-  const handlePinSubmit = async (e) => {
+  const handleStaffLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await kitchenOwnerApi.verifyPin(pin);
-      if (res.valid) {
-        setUnlocked(true);
-        setRole(res.role);
-        onNotify('success', `Unlocked as ${res.role}`);
-      } else {
-        onNotify('error', 'Invalid PIN. Try 2617 (Owner) or 1234 (Kitchen).');
+      const res = await authDeliveryApi.login({ username, password });
+      if (!['ADMIN', 'OWNER'].includes(res.user.role)) {
+        onNotify('error', 'This portal is for ADMIN or OWNER accounts only.');
+        return;
       }
+      localStorage.setItem('tbz_auth_token', res.token);
+      onAuthSuccess(res.user);
+      setUnlocked(true);
+      setRole(res.user.role);
+      onNotify('success', `Unlocked Command Center as ${res.user.fullName} (${res.user.role})`);
+    } catch (err) {
+      onNotify('error', err.message);
+    }
+  };
+
+  const handleVerifyPayment = async (orderId) => {
+    try {
+      const res = await authDeliveryApi.verifyPayment(orderId);
+      onNotify('success', `Payment verified for ${res.orderCode} & logged to ${res.monthKey}!`);
+      loadAllOwnerData();
+    } catch (err) {
+      onNotify('error', err.message);
+    }
+  };
+
+  const handleDeliveryStageUpdate = async (orderId, deliveryStage, deliveryBoyId) => {
+    try {
+      await authDeliveryApi.updateDeliveryStage(orderId, {
+        deliveryStage,
+        deliveryBoyId: deliveryBoyId ? Number(deliveryBoyId) : undefined,
+      });
+      onNotify('success', `Updated stage to ${deliveryStage}`);
+      loadAllOwnerData();
+    } catch (err) {
+      onNotify('error', err.message);
+    }
+  };
+
+  const handleManualBillSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const created = await authDeliveryApi.createManualBill({
+        ...manualBill,
+        customAmount: Number(manualBill.customAmount),
+      });
+      onNotify('success', `Manual Bill ${created.orderCode} created & logged to ${created.monthKey}!`);
+      setManualBill({
+        customerName: '',
+        customerPhone: '',
+        orderType: 'TAKEAWAY',
+        deliveryAddress: '',
+        customDescription: 'Walk-in Biryani Order',
+        customAmount: '',
+        paymentMode: 'CASH',
+        paymentVerified: true,
+        notes: '',
+      });
+      loadAllOwnerData();
     } catch (err) {
       onNotify('error', err.message);
     }
@@ -199,26 +286,52 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
           <Lock className="h-7 w-7" />
         </div>
         <h2 className="mt-4 font-display text-2xl font-bold text-[#FAF3E8]">
-          Owner & Kitchen Portal
+          Admin & Owner Command Center
         </h2>
-        <p className="mt-1 text-xs text-[#FAF3E8]/65">
-          Dev Hint: Owner PIN <span className="font-mono font-bold text-[#F5A623]">2617</span> · Kitchen PIN{' '}
-          <span className="font-mono font-bold text-[#F5A623]">1234</span>
-        </p>
+        <div className="mt-3 flex justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setUsername('tejasadmin');
+              setPassword('admin@tejasbiriyani');
+            }}
+            className="rounded-lg bg-[#1A0F0A] border border-[#F5A623]/30 px-2.5 py-1 text-[11px] font-bold text-[#F5A623]"
+          >
+            Fill Admin
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setUsername('manjunathak');
+              setPassword('manjunathtejas');
+            }}
+            className="rounded-lg bg-[#1A0F0A] border border-[#F5A623]/30 px-2.5 py-1 text-[11px] font-bold text-[#F5A623]"
+          >
+            Fill Owner
+          </button>
+        </div>
 
-        <form onSubmit={handlePinSubmit} className="mt-6 space-y-3">
+        <form onSubmit={handleStaffLogin} className="mt-5 space-y-3">
+          <input
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Username (tejasadmin / manjunathak)"
+            className="w-full rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-4 py-3 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+          />
           <input
             type="password"
-            value={pin}
-            onChange={(e) => setPin(e.target.value)}
-            placeholder="Enter PIN"
-            className="w-full rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-4 py-3 text-center text-lg tracking-widest text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            className="w-full rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-4 py-3 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
           />
           <button
             type="submit"
             className="w-full rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A] hover:bg-[#f7b547]"
           >
-            Unlock Portal
+            Sign In to Command Center
           </button>
         </form>
       </div>
@@ -231,24 +344,26 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-[#FAF3E8]">
-            Tejas Operations Hub <span className="text-sm font-normal text-[#F5A623]">({role})</span>
+            Tejas Command Center <span className="text-sm font-normal text-[#F5A623]">({role})</span>
           </h2>
-          <p className="text-xs text-[#FAF3E8]/60">Vignana Nagar Branch · Real-time KOT & Month-Wise Excel Ledger</p>
+          <p className="text-xs text-[#FAF3E8]/60">Live Order Alerts · Manual Bills · Rider GPS · Excel Ledger</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {[
+            { id: 'alerts', label: `Live Alerts (${alerts.length})`, icon: Bell },
+            { id: 'manual_bill', label: 'Manual Cash Bill', icon: Receipt },
             { id: 'overview', label: 'Analytics', icon: BarChart3 },
-            { id: 'kot', label: `KOT Board (${kotQueue.length})`, icon: ChefHat },
+            { id: 'kot', label: `KOT (${kotQueue.length})`, icon: ChefHat },
             { id: 'ledger', label: 'Excel Ledger', icon: FileSpreadsheet },
-            { id: 'menu', label: 'Menu Manager', icon: Utensils },
+            { id: 'menu', label: 'Menu', icon: Utensils },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
                   activeTab === tab.id
                     ? 'bg-[#F5A623] text-[#1A0F0A]'
                     : 'bg-[#1A0F0A] text-[#FAF3E8]/80 hover:text-[#F5A623]'
@@ -268,6 +383,212 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
           </button>
         </div>
       </div>
+
+      {/* TAB 0: LIVE ORDER & LOCATION ALERTS + DELIVERY DISPATCH */}
+      {activeTab === 'alerts' && (
+        <div className="space-y-4">
+          {alerts.map((a) => (
+            <div key={a.orderId} className="rounded-2xl border border-[#F5A623]/25 bg-[#2D1910] p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-base font-bold text-[#F5A623]">{a.orderCode}</span>
+                  <span className="rounded-full bg-[#1A0F0A] px-2.5 py-0.5 text-xs font-semibold text-[#FAF3E8]">
+                    {a.orderType}
+                  </span>
+                  {a.isManualBill && (
+                    <span className="rounded-full bg-[#F5A623]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#F5A623]">
+                      MANUAL BILL
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                      a.paymentVerified
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                    }`}
+                  >
+                    {a.paymentVerified ? `VERIFIED (${a.paymentMode || 'PAID'})` : 'PAYMENT PENDING'}
+                  </span>
+                  <span className="rounded-full bg-[#D9381E] px-3 py-0.5 text-xs font-bold text-white">
+                    {a.deliveryStage}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2 text-xs text-[#FAF3E8]/85">
+                <div className="space-y-1">
+                  <div>
+                    <strong>{a.customerName}</strong> · {a.customerPhone} · Total:{' '}
+                    <strong className="text-[#F5A623]">₹{Number(a.grandTotal).toFixed(2)}</strong>
+                  </div>
+                  {a.deliveryAddress && (
+                    <div className="flex items-start gap-1.5 text-[#FAF3E8]/75">
+                      <MapPin className="h-3.5 w-3.5 text-[#F5A623] shrink-0 mt-0.5" />
+                      <span>{a.deliveryAddress}</span>
+                    </div>
+                  )}
+                  {a.googleMapsUrl && (
+                    <a
+                      href={a.googleMapsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[#F5A623] hover:underline font-semibold"
+                    >
+                      Customer Pin ({a.latitude?.toFixed(4)}, {a.longitude?.toFixed(4)}) <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  {a.assignedDeliveryBoyName && (
+                    <div className="flex items-center gap-2 text-emerald-300">
+                      <Navigation className="h-3.5 w-3.5" />
+                      Rider: <strong>{a.assignedDeliveryBoyName}</strong>
+                      {a.riderLat != null && (
+                        <span className="font-mono text-[11px]">
+                          ({a.riderLat.toFixed(4)}, {a.riderLng.toFixed(4)})
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!a.paymentVerified && (
+                      <button
+                        onClick={() => handleVerifyPayment(a.orderId)}
+                        className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
+                      >
+                        Verify Payment
+                      </button>
+                    )}
+
+                    <select
+                      defaultValue={a.assignedDeliveryBoyId || ''}
+                      onChange={(e) => handleDeliveryStageUpdate(a.orderId, a.deliveryStage, e.target.value)}
+                      className="rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-2.5 py-1.5 text-xs text-[#FAF3E8]"
+                    >
+                      <option value="">Assign Rider...</option>
+                      {deliveryBoys.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.fullName}
+                        </option>
+                      ))}
+                    </select>
+
+                    {['PACKING_DONE', 'OUT_FOR_DELIVERY', 'DELIVERED'].map((st) => (
+                      <button
+                        key={st}
+                        onClick={() => handleDeliveryStageUpdate(a.orderId, st, a.assignedDeliveryBoyId)}
+                        className="rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-2.5 py-1.5 text-[11px] font-bold text-[#F5A623] hover:bg-[#F5A623] hover:text-[#1A0F0A]"
+                      >
+                        {st.replace(/_/g, ' ')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* TAB 0B: MANUAL CASH BILL */}
+      {activeTab === 'manual_bill' && (
+        <form
+          onSubmit={handleManualBillSubmit}
+          className="mx-auto max-w-2xl rounded-3xl border border-[#F5A623]/25 bg-[#24140D] p-6 space-y-4"
+        >
+          <h3 className="font-display text-xl font-bold text-[#F5A623]">
+            Add Manual / Walk-In Cash Bill
+          </h3>
+          <p className="text-xs text-[#FAF3E8]/65">
+            Automatically calculates GST (0% on ₹1.00 items, 5% standard) and logs verified bills to the month-wise Excel ledger.
+          </p>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              required
+              placeholder="Customer Name *"
+              value={manualBill.customerName}
+              onChange={(e) => setManualBill({ ...manualBill, customerName: e.target.value })}
+              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
+            />
+            <input
+              required
+              placeholder="Phone Number *"
+              value={manualBill.customerPhone}
+              onChange={(e) => setManualBill({ ...manualBill, customerPhone: e.target.value })}
+              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <select
+              value={manualBill.orderType}
+              onChange={(e) => setManualBill({ ...manualBill, orderType: e.target.value })}
+              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3 py-2.5 text-sm text-[#FAF3E8]"
+            >
+              <option value="TAKEAWAY">TAKEAWAY</option>
+              <option value="DINE_IN">DINE_IN</option>
+              <option value="DELIVERY">DELIVERY</option>
+            </select>
+
+            <select
+              value={manualBill.paymentMode}
+              onChange={(e) => setManualBill({ ...manualBill, paymentMode: e.target.value })}
+              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3 py-2.5 text-sm text-[#FAF3E8]"
+            >
+              <option value="CASH">CASH</option>
+              <option value="DIRECT_UPI">DIRECT_UPI</option>
+              <option value="CARD">CARD</option>
+            </select>
+
+            <input
+              required
+              type="number"
+              step="0.01"
+              placeholder="Amount (₹) *"
+              value={manualBill.customAmount}
+              onChange={(e) => setManualBill({ ...manualBill, customAmount: e.target.value })}
+              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
+            />
+          </div>
+
+          <input
+            placeholder="Bill Description (e.g. 2x Chicken Dum Biryani)"
+            value={manualBill.customDescription}
+            onChange={(e) => setManualBill({ ...manualBill, customDescription: e.target.value })}
+            className="w-full rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
+          />
+
+          {manualBill.orderType === 'DELIVERY' && (
+            <input
+              placeholder="Delivery Address"
+              value={manualBill.deliveryAddress}
+              onChange={(e) => setManualBill({ ...manualBill, deliveryAddress: e.target.value })}
+              className="w-full rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
+            />
+          )}
+
+          <label className="flex items-center gap-2 text-xs text-[#FAF3E8]/85">
+            <input
+              type="checkbox"
+              checked={manualBill.paymentVerified}
+              onChange={(e) => setManualBill({ ...manualBill, paymentVerified: e.target.checked })}
+            />
+            Mark Payment Verified & Sync to Month-Wise Excel Ledger immediately
+          </label>
+
+          <button
+            type="submit"
+            className="w-full rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A] hover:bg-[#f7b547]"
+          >
+            Create Manual Bill
+          </button>
+        </form>
+      )}
 
       {/* TAB 1: ANALYTICS OVERVIEW */}
       {activeTab === 'overview' && overview && (
@@ -323,7 +644,6 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
       {/* TAB 2: KOT BOARD & HANDI */}
       {activeTab === 'kot' && (
         <div className="space-y-6">
-          {/* Dum Handi Switcher */}
           <div className="rounded-2xl border border-[#F5A623]/25 bg-[#24140D] p-5 space-y-3">
             <div className="flex items-center gap-2 font-display text-lg font-bold text-[#F5A623]">
               <Flame className="h-5 w-5" /> Live Dum Handi Banner Control
@@ -353,7 +673,6 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
             </div>
           </div>
 
-          {/* Active KOT Tickets */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {kotQueue.map((order) => (
               <div key={order.id} className="rounded-2xl border border-[#F5A623]/25 bg-[#2D1910] p-4 space-y-3">
@@ -384,7 +703,6 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
             ))}
           </div>
 
-          {/* Pending Cash Orders */}
           {pendingOrders.length > 0 && (
             <div className="rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-5 space-y-3">
               <h3 className="font-display text-lg font-bold text-[#F5A623]">Pending Counter / Cash Orders</h3>
@@ -455,7 +773,7 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
           </div>
 
           {monthSummary && (
-            <div className="grid gap-4 sm:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-[#F5A623]/20 bg-[#2D1910] p-4">
                 <div className="text-xs text-[#FAF3E8]/60">Gross Sales ({selectedMonth})</div>
                 <div className="mt-1 text-xl font-bold text-[#F5A623]">₹{Number(monthSummary.grossSales).toFixed(2)}</div>
@@ -467,10 +785,6 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
               <div className="rounded-2xl border border-[#F5A623]/20 bg-[#2D1910] p-4">
                 <div className="text-xs text-[#FAF3E8]/60">GST Collected</div>
                 <div className="mt-1 text-xl font-bold text-[#FAF3E8]">₹{Number(monthSummary.gstCollected).toFixed(2)}</div>
-              </div>
-              <div className="rounded-2xl border border-[#F5A623]/20 bg-[#2D1910] p-4">
-                <div className="text-xs text-[#FAF3E8]/60">₹1 Test Transactions</div>
-                <div className="mt-1 text-xl font-bold text-emerald-300">{monthSummary.testTransactionsCount}</div>
               </div>
             </div>
           )}
@@ -530,7 +844,7 @@ export default function OwnerPortal({ onNotify, onRefreshStorefront }) {
               onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
               className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3 py-2 text-sm text-[#FAF3E8]"
             >
-              {['Biryanis', 'Starters', 'Curries', 'Breads', 'Combos', 'Desserts'].map((c) => (
+              {['Biryanis', 'Starters', 'Curries', 'Breads', 'Combos', 'Desserts & Beverages'].map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
