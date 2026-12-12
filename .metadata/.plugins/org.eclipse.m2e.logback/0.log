@@ -1,0 +1,11 @@
+2026-12-09 13:04:35,513 [Worker-2: Loading available Gradle versions] INFO  o.e.b.c.i.u.g.PublishedGradleVersions - Gradle version information cache is not available. Remote download required.
+2026-12-09 13:06:24,269 [Worker-10: Retrieving archetypes:] WARN  o.a.h.c.p.ResponseProcessCookies - Invalid cookie header: "set-cookie: __cf_bm=MgoWtj5zM.RYdn4hisbFm_qny54qBUc14GdyjOF1GsA-1796801776.8272464-1.0.1.1-9VKFm_EoWdSF7o07EEzTsnAQ9NYLGNsz5yJOHVpZggDvRM9CsyrvzZLeVi8peFZr66udXOtV5010JwOZw_9acKdVHLOAo45u4477OYsbJlPnEA8AmL3.FdhkZW3sjkh4; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=maven.org; Expires=Wed, 09 Dec 2026 08:06:16 GMT". Invalid 'expires' attribute: Wed, 09 Dec 2026 08:06:16 GMT
+2026-12-09 13:06:24,305 [Worker-26: Retrieving archetypes:] WARN  o.a.h.c.p.ResponseProcessCookies - Invalid cookie header: "set-cookie: __cf_bm=AC0J4Qgiu7SGuUKm.Kf8fRO7LB_YYxvjpuLFZjDhUE4-1796801776.8286011-1.0.1.1-Ac7qC0Ras9NCLwLJ.uz4c.Q1E1KvkfcUdrMwef7GlvexKOt8jrnuKWZBsReRkIcCdKJF8G5HWNHUTrUP_u80fceD4Xx9BmtZnrQkH12H.ApJLRbp.3rpS530LPTcmYy3; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=maven.org; Expires=Wed, 09 Dec 2026 08:06:16 GMT". Invalid 'expires' attribute: Wed, 09 Dec 2026 08:06:16 GMT
+2026-12-09 13:38:07,126 [Worker-17: reload maven project] ERROR o.e.m2e.editor.pom.MavenPomEditor - failed to load maven project for org.eclipse.ui.ide.FileStoreEditorInput@431ff531
+org.eclipse.core.runtime.CoreException: Can't read Maven project
+	at org.eclipse.m2e.core.ui.internal.actions.SelectionUtil.readExternalMavenProject(SelectionUtil.java:299)
+	at org.eclipse.m2e.core.ui.internal.actions.SelectionUtil.getMavenProject(SelectionUtil.java:265)
+	at org.eclipse.m2e.editor.pom.MavenPomEditor.readMavenProject(MavenPomEditor.java:709)
+	at org.eclipse.m2e.editor.pom.MavenPomEditor$4.run(MavenPomEditor.java:1029)
+	at org.eclipse.core.internal.jobs.Worker.run(Worker.java:63)
+2026-12-09 13:58:28,574 [Worker-1: Loading available Gradle versions] INFO  o.e.b.c.i.u.g.PublishedGradleVersions - Gradle version information cache is up-to-date. Trying to read.
