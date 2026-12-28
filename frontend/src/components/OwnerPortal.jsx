@@ -26,6 +26,38 @@ import { menuApi } from '../api/menuApi';
 import { cartOrderApi } from '../api/cartOrderApi';
 import { authDeliveryApi } from '../api/authDeliveryApi';
 
+const inputCls =
+  'w-full rounded-xl border border-gray-200 bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#141414] placeholder-gray-400 focus:border-[#D61C1C] focus:bg-white focus:outline-none transition-colors';
+
+function CommandBanner({ eyebrow, title, accent, subtitle }) {
+  return (
+    <section className="relative overflow-hidden paper-surface pt-10 pb-14 sm:pt-12 sm:pb-16">
+      <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6">
+        <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#D61C1C]">
+          {eyebrow}
+        </p>
+        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#141414] sm:text-[42px] leading-tight">
+          {title}{' '}
+          <span className="font-dish text-[#D61C1C]">{accent}</span>
+        </h1>
+        <p className="mt-2.5 text-sm leading-relaxed text-[#6B7280]">{subtitle}</p>
+      </div>
+
+      <svg
+        viewBox="0 0 1440 54"
+        preserveAspectRatio="none"
+        className="absolute bottom-0 left-0 h-8 w-full sm:h-11"
+        aria-hidden="true"
+      >
+        <path
+          d="M0,26 L48,18 L92,30 L146,16 L204,28 L260,14 L322,30 L388,18 L442,26 L508,14 L574,30 L640,18 L708,28 L774,14 L842,26 L910,16 L976,30 L1042,18 L1106,28 L1172,14 L1238,26 L1308,18 L1374,30 L1440,20 L1440,54 L0,54 Z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    </section>
+  );
+}
+
 export default function OwnerPortal({ currentUser, onAuthSuccess, onNotify, onRefreshStorefront }) {
   const isStaffToken = currentUser && ['ADMIN', 'OWNER'].includes(currentUser.role);
   const [unlocked, setUnlocked] = useState(Boolean(isStaffToken));
@@ -281,631 +313,748 @@ export default function OwnerPortal({ currentUser, onAuthSuccess, onNotify, onRe
 
   if (!unlocked) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-[#F5A623]/30 bg-[#24140D] p-8 text-center shadow-2xl">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5A623]/15 text-[#F5A623]">
-          <Lock className="h-7 w-7" />
-        </div>
-        <h2 className="mt-4 font-display text-2xl font-bold text-[#FAF3E8]">
-          Admin & Owner Command Center
-        </h2>
-        <div className="mt-3 flex justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setUsername('tejasadmin');
-              setPassword('admin@tejasbiriyani');
-            }}
-            className="rounded-lg bg-[#1A0F0A] border border-[#F5A623]/30 px-2.5 py-1 text-[11px] font-bold text-[#F5A623]"
-          >
-            Fill Admin
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setUsername('manjunathak');
-              setPassword('manjunathtejas');
-            }}
-            className="rounded-lg bg-[#1A0F0A] border border-[#F5A623]/30 px-2.5 py-1 text-[11px] font-bold text-[#F5A623]"
-          >
-            Fill Owner
-          </button>
-        </div>
+      <div className="w-full bg-white">
+        <CommandBanner
+          eyebrow="Management Portal"
+          title="Admin & Owner"
+          accent="Command Center"
+          subtitle="Live order alerts, manual walk-in billing, KOT queue, rider dispatch, and monthly Excel ledger."
+        />
+        <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
+          <div className="rounded-3xl border border-gray-100 bg-white p-8 text-center shadow-[0_18px_45px_rgba(0,0,0,0.06)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D61C1C]/10 text-[#D61C1C]">
+              <Lock className="h-7 w-7" />
+            </span>
+            <h2 className="mt-4 font-dish text-2xl font-bold text-[#141414]">Staff Sign In</h2>
+            <p className="mt-1 text-xs text-[#6B7280]">
+              Restricted to ADMIN and OWNER accounts
+            </p>
 
-        <form onSubmit={handleStaffLogin} className="mt-5 space-y-3">
-          <input
-            required
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Username (tejasadmin / manjunathak)"
-            className="w-full rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-4 py-3 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
-          />
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-4 py-3 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="w-full rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A] hover:bg-[#f7b547]"
-          >
-            Sign In to Command Center
-          </button>
-        </form>
+            <div className="mt-4 flex justify-center gap-2 rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setUsername('tejasadmin');
+                  setPassword('admin@tejasbiriyani');
+                }}
+                className="rounded-full border border-gray-200 bg-white px-3.5 py-1 text-[11px] font-bold text-[#141414] hover:border-[#D61C1C] hover:text-[#D61C1C] transition-colors cursor-pointer"
+              >
+                Fill Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUsername('manjunathak');
+                  setPassword('manjunathtejas');
+                }}
+                className="rounded-full border border-gray-200 bg-white px-3.5 py-1 text-[11px] font-bold text-[#141414] hover:border-[#D61C1C] hover:text-[#D61C1C] transition-colors cursor-pointer"
+              >
+                Fill Owner
+              </button>
+            </div>
+
+            <form onSubmit={handleStaffLogin} className="mt-5 space-y-3">
+              <input
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Username (tejasadmin / manjunathak)"
+                className={inputCls}
+              />
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                className={inputCls}
+              />
+              <button
+                type="submit"
+                className="w-full rounded-full bg-[#D61C1C] py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(214,28,28,0.28)] hover:bg-[#B51616] transition-all cursor-pointer"
+              >
+                Sign In to Command Center
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header & Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-[#FAF3E8]">
-            Tejas Command Center <span className="text-sm font-normal text-[#F5A623]">({role})</span>
-          </h2>
-          <p className="text-xs text-[#FAF3E8]/60">Live Order Alerts · Manual Bills · Rider GPS · Excel Ledger</p>
-        </div>
+    <div className="w-full bg-white">
+      <CommandBanner
+        eyebrow={`Signed in as ${role}`}
+        title="Command"
+        accent="Center"
+        subtitle="Live Order Alerts · Manual Cash Bills · Kitchen KOT · Rider Dispatch · Month-Wise Excel Ledger"
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            { id: 'alerts', label: `Live Alerts (${alerts.length})`, icon: Bell },
-            { id: 'manual_bill', label: 'Manual Cash Bill', icon: Receipt },
-            { id: 'overview', label: 'Analytics', icon: BarChart3 },
-            { id: 'kot', label: `KOT (${kotQueue.length})`, icon: ChefHat },
-            { id: 'ledger', label: 'Excel Ledger', icon: FileSpreadsheet },
-            { id: 'menu', label: 'Menu', icon: Utensils },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
-                  activeTab === tab.id
-                    ? 'bg-[#F5A623] text-[#1A0F0A]'
-                    : 'bg-[#1A0F0A] text-[#FAF3E8]/80 hover:text-[#F5A623]'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
-              </button>
-            );
-          })}
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+        {/* Tab Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'alerts', label: `Live Alerts (${alerts.length})`, icon: Bell },
+              { id: 'manual_bill', label: 'Manual Cash Bill', icon: Receipt },
+              { id: 'overview', label: 'Analytics', icon: BarChart3 },
+              { id: 'kot', label: `KOT (${kotQueue.length})`, icon: ChefHat },
+              { id: 'ledger', label: 'Excel Ledger', icon: FileSpreadsheet },
+              { id: 'menu', label: 'Menu Manager', icon: Utensils },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === tab.id
+                      ? 'bg-[#D61C1C] text-white shadow-sm'
+                      : 'bg-white text-[#444] border border-gray-200 hover:border-[#D61C1C] hover:text-[#D61C1C]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
           <button
+            type="button"
             onClick={loadAllOwnerData}
-            className="rounded-xl border border-[#F5A623]/30 p-2 text-[#F5A623] hover:bg-[#1A0F0A]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-[#141414] hover:border-[#D61C1C] hover:text-[#D61C1C] transition-colors cursor-pointer"
             title="Refresh Data"
           >
             <RefreshCw className="h-4 w-4" />
           </button>
         </div>
-      </div>
 
-      {/* TAB 0: LIVE ORDER & LOCATION ALERTS + DELIVERY DISPATCH */}
-      {activeTab === 'alerts' && (
-        <div className="space-y-4">
-          {alerts.map((a) => (
-            <div key={a.orderId} className="rounded-2xl border border-[#F5A623]/25 bg-[#2D1910] p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-base font-bold text-[#F5A623]">{a.orderCode}</span>
-                  <span className="rounded-full bg-[#1A0F0A] px-2.5 py-0.5 text-xs font-semibold text-[#FAF3E8]">
-                    {a.orderType}
-                  </span>
-                  {a.isManualBill && (
-                    <span className="rounded-full bg-[#F5A623]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#F5A623]">
-                      MANUAL BILL
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`rounded-full px-3 py-0.5 text-xs font-bold ${
-                      a.paymentVerified
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                    }`}
-                  >
-                    {a.paymentVerified ? `VERIFIED (${a.paymentMode || 'PAID'})` : 'PAYMENT PENDING'}
-                  </span>
-                  <span className="rounded-full bg-[#D9381E] px-3 py-0.5 text-xs font-bold text-white">
-                    {a.deliveryStage}
-                  </span>
-                </div>
+        {/* TAB: LIVE ORDER & LOCATION ALERTS + DELIVERY DISPATCH */}
+        {activeTab === 'alerts' && (
+          <div className="space-y-4">
+            {alerts.length === 0 ? (
+              <div className="rounded-3xl border border-gray-100 bg-[#FAFAFA] p-12 text-center">
+                <Bell className="mx-auto h-9 w-9 text-gray-300" />
+                <p className="mt-2 text-sm font-bold text-[#141414]">No live order alerts right now</p>
               </div>
-
-              <div className="grid gap-3 md:grid-cols-2 text-xs text-[#FAF3E8]/85">
-                <div className="space-y-1">
-                  <div>
-                    <strong>{a.customerName}</strong> · {a.customerPhone} · Total:{' '}
-                    <strong className="text-[#F5A623]">₹{Number(a.grandTotal).toFixed(2)}</strong>
-                  </div>
-                  {a.deliveryAddress && (
-                    <div className="flex items-start gap-1.5 text-[#FAF3E8]/75">
-                      <MapPin className="h-3.5 w-3.5 text-[#F5A623] shrink-0 mt-0.5" />
-                      <span>{a.deliveryAddress}</span>
-                    </div>
-                  )}
-                  {a.googleMapsUrl && (
-                    <a
-                      href={a.googleMapsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[#F5A623] hover:underline font-semibold"
-                    >
-                      Customer Pin ({a.latitude?.toFixed(4)}, {a.longitude?.toFixed(4)}) <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  {a.assignedDeliveryBoyName && (
-                    <div className="flex items-center gap-2 text-emerald-300">
-                      <Navigation className="h-3.5 w-3.5" />
-                      Rider: <strong>{a.assignedDeliveryBoyName}</strong>
-                      {a.riderLat != null && (
-                        <span className="font-mono text-[11px]">
-                          ({a.riderLat.toFixed(4)}, {a.riderLng.toFixed(4)})
+            ) : (
+              alerts.map((a) => (
+                <div
+                  key={a.orderId}
+                  className="rounded-2xl border border-gray-100 bg-white p-5 shadow-[0_8px_24px_rgba(0,0,0,0.04)] hover:border-red-100 transition-colors space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-base font-extrabold text-[#D61C1C]">
+                        {a.orderCode}
+                      </span>
+                      <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-[11px] font-bold text-[#333]">
+                        {a.orderType}
+                      </span>
+                      {a.isManualBill && (
+                        <span className="rounded-full bg-[#F5A623]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#9A5B06]">
+                          MANUAL BILL
                         </span>
                       )}
                     </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {!a.paymentVerified && (
-                      <button
-                        onClick={() => handleVerifyPayment(a.orderId)}
-                        className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-3 py-0.5 text-[11px] font-bold border ${
+                          a.paymentVerified
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-amber-200 bg-amber-50 text-amber-800'
+                        }`}
                       >
-                        Verify Payment
-                      </button>
-                    )}
+                        {a.paymentVerified ? `VERIFIED (${a.paymentMode || 'PAID'})` : 'PAYMENT PENDING'}
+                      </span>
+                      <span className="rounded-full bg-[#141414] px-3 py-0.5 text-[11px] font-bold text-white">
+                        {a.deliveryStage}
+                      </span>
+                    </div>
+                  </div>
 
-                    <select
-                      defaultValue={a.assignedDeliveryBoyId || ''}
-                      onChange={(e) => handleDeliveryStageUpdate(a.orderId, a.deliveryStage, e.target.value)}
-                      className="rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-2.5 py-1.5 text-xs text-[#FAF3E8]"
-                    >
-                      <option value="">Assign Rider...</option>
-                      {deliveryBoys.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.fullName}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="grid gap-3 md:grid-cols-2 text-xs text-[#555]">
+                    <div className="space-y-1.5">
+                      <div>
+                        <strong className="text-[#141414]">{a.customerName}</strong> ·{' '}
+                        {a.customerPhone} · Total:{' '}
+                        <strong className="text-[#D61C1C]">
+                          ₹{Number(a.grandTotal).toFixed(2)}
+                        </strong>
+                      </div>
+                      {a.deliveryAddress && (
+                        <div className="flex items-start gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 text-[#D61C1C] shrink-0 mt-0.5" />
+                          <span>{a.deliveryAddress}</span>
+                        </div>
+                      )}
+                      {a.googleMapsUrl && (
+                        <a
+                          href={a.googleMapsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-[#D61C1C] hover:underline font-semibold"
+                        >
+                          Customer Pin ({a.latitude?.toFixed(4)}, {a.longitude?.toFixed(4)}){' '}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
 
-                    {['PACKING_DONE', 'OUT_FOR_DELIVERY', 'DELIVERED'].map((st) => (
-                      <button
-                        key={st}
-                        onClick={() => handleDeliveryStageUpdate(a.orderId, st, a.assignedDeliveryBoyId)}
-                        className="rounded-xl border border-[#F5A623]/30 bg-[#1A0F0A] px-2.5 py-1.5 text-[11px] font-bold text-[#F5A623] hover:bg-[#F5A623] hover:text-[#1A0F0A]"
-                      >
-                        {st.replace(/_/g, ' ')}
-                      </button>
-                    ))}
+                    <div className="space-y-2">
+                      {a.assignedDeliveryBoyName && (
+                        <div className="flex items-center gap-2 text-emerald-700 font-medium">
+                          <Navigation className="h-3.5 w-3.5" />
+                          Rider: <strong>{a.assignedDeliveryBoyName}</strong>
+                          {a.riderLat != null && (
+                            <span className="font-mono text-[11px]">
+                              ({a.riderLat.toFixed(4)}, {a.riderLng.toFixed(4)})
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {!a.paymentVerified && (
+                          <button
+                            type="button"
+                            onClick={() => handleVerifyPayment(a.orderId)}
+                            className="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                          >
+                            Verify Payment
+                          </button>
+                        )}
+
+                        <select
+                          defaultValue={a.assignedDeliveryBoyId || ''}
+                          onChange={(e) =>
+                            handleDeliveryStageUpdate(a.orderId, a.deliveryStage, e.target.value)
+                          }
+                          className="rounded-full border border-gray-200 bg-[#FAFAFA] px-3 py-1.5 text-xs text-[#141414] focus:border-[#D61C1C] focus:outline-none"
+                        >
+                          <option value="">Assign Rider...</option>
+                          {deliveryBoys.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.fullName}
+                            </option>
+                          ))}
+                        </select>
+
+                        {['PACKING_DONE', 'OUT_FOR_DELIVERY', 'DELIVERED'].map((st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() =>
+                              handleDeliveryStageUpdate(a.orderId, st, a.assignedDeliveryBoyId)
+                            }
+                            className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[11px] font-bold text-[#333] hover:border-[#141414] hover:bg-[#141414] hover:text-white transition-colors cursor-pointer"
+                          >
+                            {st.replace(/_/g, ' ')}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* TAB 0B: MANUAL CASH BILL */}
-      {activeTab === 'manual_bill' && (
-        <form
-          onSubmit={handleManualBillSubmit}
-          className="mx-auto max-w-2xl rounded-3xl border border-[#F5A623]/25 bg-[#24140D] p-6 space-y-4"
-        >
-          <h3 className="font-display text-xl font-bold text-[#F5A623]">
-            Add Manual / Walk-In Cash Bill
-          </h3>
-          <p className="text-xs text-[#FAF3E8]/65">
-            Automatically calculates GST (0% on ₹1.00 items, 5% standard) and logs verified bills to the month-wise Excel ledger.
-          </p>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input
-              required
-              placeholder="Customer Name *"
-              value={manualBill.customerName}
-              onChange={(e) => setManualBill({ ...manualBill, customerName: e.target.value })}
-              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
-            />
-            <input
-              required
-              placeholder="Phone Number *"
-              value={manualBill.customerPhone}
-              onChange={(e) => setManualBill({ ...manualBill, customerPhone: e.target.value })}
-              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
-            />
+              ))
+            )}
           </div>
+        )}
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <select
-              value={manualBill.orderType}
-              onChange={(e) => setManualBill({ ...manualBill, orderType: e.target.value })}
-              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3 py-2.5 text-sm text-[#FAF3E8]"
-            >
-              <option value="TAKEAWAY">TAKEAWAY</option>
-              <option value="DINE_IN">DINE_IN</option>
-              <option value="DELIVERY">DELIVERY</option>
-            </select>
-
-            <select
-              value={manualBill.paymentMode}
-              onChange={(e) => setManualBill({ ...manualBill, paymentMode: e.target.value })}
-              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3 py-2.5 text-sm text-[#FAF3E8]"
-            >
-              <option value="CASH">CASH</option>
-              <option value="DIRECT_UPI">DIRECT_UPI</option>
-              <option value="CARD">CARD</option>
-            </select>
-
-            <input
-              required
-              type="number"
-              step="0.01"
-              placeholder="Amount (₹) *"
-              value={manualBill.customAmount}
-              onChange={(e) => setManualBill({ ...manualBill, customAmount: e.target.value })}
-              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
-            />
-          </div>
-
-          <input
-            placeholder="Bill Description (e.g. 2x Chicken Dum Biryani)"
-            value={manualBill.customDescription}
-            onChange={(e) => setManualBill({ ...manualBill, customDescription: e.target.value })}
-            className="w-full rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
-          />
-
-          {manualBill.orderType === 'DELIVERY' && (
-            <input
-              placeholder="Delivery Address"
-              value={manualBill.deliveryAddress}
-              onChange={(e) => setManualBill({ ...manualBill, deliveryAddress: e.target.value })}
-              className="w-full rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3.5 py-2.5 text-sm text-[#FAF3E8]"
-            />
-          )}
-
-          <label className="flex items-center gap-2 text-xs text-[#FAF3E8]/85">
-            <input
-              type="checkbox"
-              checked={manualBill.paymentVerified}
-              onChange={(e) => setManualBill({ ...manualBill, paymentVerified: e.target.checked })}
-            />
-            Mark Payment Verified & Sync to Month-Wise Excel Ledger immediately
-          </label>
-
-          <button
-            type="submit"
-            className="w-full rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A] hover:bg-[#f7b547]"
+        {/* TAB: MANUAL CASH BILL */}
+        {activeTab === 'manual_bill' && (
+          <form
+            onSubmit={handleManualBillSubmit}
+            className="mx-auto max-w-2xl rounded-3xl border border-gray-100 bg-white p-6 sm:p-8 shadow-[0_18px_45px_rgba(0,0,0,0.06)] space-y-4"
           >
-            Create Manual Bill
-          </button>
-        </form>
-      )}
-
-      {/* TAB 1: ANALYTICS OVERVIEW */}
-      {activeTab === 'overview' && overview && (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: "Today's Revenue", val: `₹${Number(overview.todayRevenue).toFixed(2)}` },
-              { label: `${overview.currentMonthKey} Revenue`, val: `₹${Number(overview.currentMonthRevenue).toFixed(2)}` },
-              { label: 'Total Paid Orders', val: overview.totalPaidOrders },
-              { label: 'Average Order Value', val: `₹${Number(overview.averageOrderValue).toFixed(2)}` },
-            ].map((kpi) => (
-              <div key={kpi.label} className="rounded-2xl border border-[#F5A623]/20 bg-[#2D1910] p-5">
-                <div className="text-xs text-[#FAF3E8]/60">{kpi.label}</div>
-                <div className="mt-2 font-display text-2xl font-bold text-[#F5A623]">{kpi.val}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-5 space-y-3">
-              <h3 className="font-display text-lg font-bold text-[#F5A623]">Top Selling Dishes</h3>
-              {(overview.topItems || []).map((it) => (
-                <div key={it.itemName} className="flex justify-between text-xs border-b border-white/5 pb-2">
-                  <span>{it.itemName} ({it.quantitySold}x)</span>
-                  <span className="font-bold text-[#F5A623]">₹{Number(it.revenue).toFixed(2)}</span>
-                </div>
-              ))}
+            <div>
+              <h3 className="font-dish text-2xl font-bold text-[#141414]">
+                Add Manual / Walk-In Cash Bill
+              </h3>
+              <p className="mt-1 text-xs text-[#6B7280]">
+                Automatically calculates GST (0% on ₹1.00 items, 5% standard) and logs verified
+                bills to the month-wise Excel ledger.
+              </p>
             </div>
 
-            <div className="rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-5 space-y-3">
-              <h3 className="font-display text-lg font-bold text-[#F5A623]">Payment Mode Split</h3>
-              {Object.entries(paymentSplit).map(([mode, amt]) => (
-                <div key={mode} className="flex justify-between text-xs border-b border-white/5 pb-2">
-                  <span>{mode}</span>
-                  <span className="font-bold text-emerald-300">₹{Number(amt).toFixed(2)}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-5 space-y-3">
-              <h3 className="font-display text-lg font-bold text-[#F5A623]">Order Types</h3>
-              {Object.entries(orderTypes).map(([type, count]) => (
-                <div key={type} className="flex justify-between text-xs border-b border-white/5 pb-2">
-                  <span>{type}</span>
-                  <span className="font-bold text-[#FAF3E8]">{count} orders</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: KOT BOARD & HANDI */}
-      {activeTab === 'kot' && (
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-[#F5A623]/25 bg-[#24140D] p-5 space-y-3">
-            <div className="flex items-center gap-2 font-display text-lg font-bold text-[#F5A623]">
-              <Flame className="h-5 w-5" /> Live Dum Handi Banner Control
-            </div>
-            <div className="grid gap-3 md:grid-cols-4">
-              <select
-                value={handiStatus}
-                onChange={(e) => setHandiStatus(e.target.value)}
-                className="rounded-xl border border-[#F5A623]/25 bg-[#1A0F0A] px-3 py-2 text-sm text-[#FAF3E8]"
-              >
-                <option value="FRESH_DUM_READY">FRESH_DUM_READY</option>
-                <option value="HIGH_RUSH">HIGH_RUSH</option>
-                <option value="SOLD_OUT">SOLD_OUT</option>
-              </select>
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <input
-                type="text"
-                value={handiNote}
-                onChange={(e) => setHandiNote(e.target.value)}
-                className="md:col-span-2 rounded-xl border border-[#F5A623]/25 bg-[#1A0F0A] px-3 py-2 text-sm text-[#FAF3E8]"
+                required
+                placeholder="Customer Name *"
+                value={manualBill.customerName}
+                onChange={(e) => setManualBill({ ...manualBill, customerName: e.target.value })}
+                className={inputCls}
               />
-              <button
-                onClick={handleHandiUpdate}
-                className="rounded-xl bg-[#F5A623] px-4 py-2 text-sm font-bold text-[#1A0F0A]"
+              <input
+                required
+                placeholder="Phone Number *"
+                value={manualBill.customerPhone}
+                onChange={(e) => setManualBill({ ...manualBill, customerPhone: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-3">
+              <select
+                value={manualBill.orderType}
+                onChange={(e) => setManualBill({ ...manualBill, orderType: e.target.value })}
+                className={inputCls}
               >
-                Update Handi Banner
-              </button>
+                <option value="TAKEAWAY">TAKEAWAY</option>
+                <option value="DINE_IN">DINE_IN</option>
+                <option value="DELIVERY">DELIVERY</option>
+              </select>
+
+              <select
+                value={manualBill.paymentMode}
+                onChange={(e) => setManualBill({ ...manualBill, paymentMode: e.target.value })}
+                className={inputCls}
+              >
+                <option value="CASH">CASH</option>
+                <option value="DIRECT_UPI">DIRECT_UPI</option>
+                <option value="CARD">CARD</option>
+              </select>
+
+              <input
+                required
+                type="number"
+                step="0.01"
+                placeholder="Amount (₹) *"
+                value={manualBill.customAmount}
+                onChange={(e) => setManualBill({ ...manualBill, customAmount: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+
+            <input
+              placeholder="Bill Description (e.g. 2x Chicken Dum Biryani)"
+              value={manualBill.customDescription}
+              onChange={(e) => setManualBill({ ...manualBill, customDescription: e.target.value })}
+              className={inputCls}
+            />
+
+            {manualBill.orderType === 'DELIVERY' && (
+              <input
+                placeholder="Delivery Address"
+                value={manualBill.deliveryAddress}
+                onChange={(e) => setManualBill({ ...manualBill, deliveryAddress: e.target.value })}
+                className={inputCls}
+              />
+            )}
+
+            <label className="flex items-center gap-2 text-xs font-medium text-[#444]">
+              <input
+                type="checkbox"
+                className="accent-[#D61C1C]"
+                checked={manualBill.paymentVerified}
+                onChange={(e) =>
+                  setManualBill({ ...manualBill, paymentVerified: e.target.checked })
+                }
+              />
+              Mark Payment Verified & Sync to Month-Wise Excel Ledger immediately
+            </label>
+
+            <button
+              type="submit"
+              className="w-full rounded-full bg-[#D61C1C] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(214,28,28,0.28)] hover:bg-[#B51616] transition-all cursor-pointer"
+            >
+              Create Manual Bill
+            </button>
+          </form>
+        )}
+
+        {/* TAB: ANALYTICS OVERVIEW */}
+        {activeTab === 'overview' && overview && (
+          <div className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { label: "Today's Revenue", val: `₹${Number(overview.todayRevenue).toFixed(2)}` },
+                {
+                  label: `${overview.currentMonthKey} Revenue`,
+                  val: `₹${Number(overview.currentMonthRevenue).toFixed(2)}`,
+                },
+                { label: 'Total Paid Orders', val: overview.totalPaidOrders },
+                {
+                  label: 'Average Order Value',
+                  val: `₹${Number(overview.averageOrderValue).toFixed(2)}`,
+                },
+              ].map((kpi) => (
+                <div
+                  key={kpi.label}
+                  className="rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-5"
+                >
+                  <div className="text-xs font-medium text-[#6B7280]">{kpi.label}</div>
+                  <div className="mt-2 font-dish text-2xl font-extrabold text-[#D61C1C]">
+                    {kpi.val}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs space-y-3">
+                <h3 className="font-dish text-lg font-bold text-[#141414]">Top Selling Dishes</h3>
+                {(overview.topItems || []).map((it) => (
+                  <div
+                    key={it.itemName}
+                    className="flex justify-between text-xs border-b border-gray-100 pb-2 text-[#444]"
+                  >
+                    <span>
+                      {it.itemName} ({it.quantitySold}x)
+                    </span>
+                    <span className="font-bold text-[#D61C1C]">
+                      ₹{Number(it.revenue).toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs space-y-3">
+                <h3 className="font-dish text-lg font-bold text-[#141414]">Payment Mode Split</h3>
+                {Object.entries(paymentSplit).map(([mode, amt]) => (
+                  <div
+                    key={mode}
+                    className="flex justify-between text-xs border-b border-gray-100 pb-2 text-[#444]"
+                  >
+                    <span>{mode}</span>
+                    <span className="font-bold text-emerald-700">₹{Number(amt).toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs space-y-3">
+                <h3 className="font-dish text-lg font-bold text-[#141414]">Order Types</h3>
+                {Object.entries(orderTypes).map(([type, count]) => (
+                  <div
+                    key={type}
+                    className="flex justify-between text-xs border-b border-gray-100 pb-2 text-[#444]"
+                  >
+                    <span>{type}</span>
+                    <span className="font-bold text-[#141414]">{count} orders</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
+        )}
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {kotQueue.map((order) => (
-              <div key={order.id} className="rounded-2xl border border-[#F5A623]/25 bg-[#2D1910] p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm font-bold text-[#F5A623]">{order.orderCode}</span>
-                  <span className="rounded-full bg-[#D9381E] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                    {order.kotStatus}
-                  </span>
+        {/* TAB: KOT BOARD & HANDI */}
+        {activeTab === 'kot' && (
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-5 space-y-3">
+              <div className="flex items-center gap-2 font-dish text-lg font-bold text-[#141414]">
+                <Flame className="h-5 w-5 text-[#D61C1C]" /> Live Dum Handi Banner Control
+              </div>
+              <div className="grid gap-3 md:grid-cols-4">
+                <select
+                  value={handiStatus}
+                  onChange={(e) => setHandiStatus(e.target.value)}
+                  className={inputCls}
+                >
+                  <option value="FRESH_DUM_READY">FRESH_DUM_READY</option>
+                  <option value="HIGH_RUSH">HIGH_RUSH</option>
+                  <option value="SOLD_OUT">SOLD_OUT</option>
+                </select>
+                <input
+                  type="text"
+                  value={handiNote}
+                  onChange={(e) => setHandiNote(e.target.value)}
+                  placeholder="Banner announcement note"
+                  className={`md:col-span-2 ${inputCls}`}
+                />
+                <button
+                  type="button"
+                  onClick={handleHandiUpdate}
+                  className="rounded-full bg-[#D61C1C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#B51616] transition-colors cursor-pointer"
+                >
+                  Update Handi Banner
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {kotQueue.map((order) => (
+                <div
+                  key={order.id}
+                  className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-sm font-extrabold text-[#D61C1C]">
+                      {order.orderCode}
+                    </span>
+                    <span className="rounded-full bg-[#141414] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      {order.kotStatus}
+                    </span>
+                  </div>
+                  <div className="text-xs text-[#6B7280]">
+                    {order.customerName} · {order.orderType} · Est: {order.estimatedPrepMinutes}m
+                  </div>
+                  <div className="space-y-1 border-t border-gray-100 pt-2.5 text-xs text-[#333]">
+                    {(order.items || []).map((it, idx) => (
+                      <div key={idx}>
+                        {it.quantity}× {it.itemName} ({it.variantName}) [{it.spicePreference}]
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => advanceKot(order)}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#D61C1C] py-2.5 text-xs font-bold text-white hover:bg-[#B51616] transition-colors cursor-pointer"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Advance KOT Status
+                  </button>
                 </div>
-                <div className="text-xs text-[#FAF3E8]/75">
-                  {order.customerName} · {order.orderType} · Est: {order.estimatedPrepMinutes}m
-                </div>
-                <div className="space-y-1 border-t border-white/10 pt-2 text-xs">
-                  {(order.items || []).map((it, idx) => (
-                    <div key={idx}>
-                      {it.quantity}× {it.itemName} ({it.variantName}) [{it.spicePreference}]
+              ))}
+            </div>
+
+            {pendingOrders.length > 0 && (
+              <div className="rounded-2xl border border-gray-100 bg-[#FAFAFA] p-5 space-y-3">
+                <h3 className="font-dish text-lg font-bold text-[#141414]">
+                  Pending Counter / Cash Orders
+                </h3>
+                <div className="space-y-2">
+                  {pendingOrders.map((o) => (
+                    <div
+                      key={o.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-100 bg-white p-3.5 text-xs"
+                    >
+                      <span className="text-[#444]">
+                        <strong className="font-mono text-[#D61C1C]">{o.orderCode}</strong> ·{' '}
+                        {o.customerName} · <strong>₹{Number(o.grandTotal).toFixed(2)}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCashConfirm(o.id)}
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                      >
+                        <IndianRupee className="h-3.5 w-3.5" /> Confirm Cash Paid
+                      </button>
                     </div>
                   ))}
                 </div>
-                <button
-                  onClick={() => advanceKot(order)}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#F5A623] py-2 text-xs font-bold text-[#1A0F0A]"
-                >
-                  <CheckCircle2 className="h-4 w-4" />
-                  Advance KOT Status
-                </button>
               </div>
-            ))}
+            )}
           </div>
+        )}
 
-          {pendingOrders.length > 0 && (
-            <div className="rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-5 space-y-3">
-              <h3 className="font-display text-lg font-bold text-[#F5A623]">Pending Counter / Cash Orders</h3>
-              <div className="space-y-2">
-                {pendingOrders.map((o) => (
-                  <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#1A0F0A] p-3 text-xs">
-                    <span>
-                      <strong className="text-[#F5A623]">{o.orderCode}</strong> · {o.customerName} · ₹{Number(o.grandTotal).toFixed(2)}
-                    </span>
-                    <button
-                      onClick={() => handleCashConfirm(o.id)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500"
+        {/* TAB: MONTH-WISE EXCEL LEDGER */}
+        {activeTab === 'ledger' && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-4">
+              <div className="flex flex-wrap gap-2">
+                {ledgerMonths.map((m) => (
+                  <button
+                    key={m.monthKey}
+                    type="button"
+                    onClick={() => setSelectedMonth(m.monthKey)}
+                    className={`rounded-full px-4 py-2 text-xs font-bold border transition-all cursor-pointer ${
+                      selectedMonth === m.monthKey
+                        ? 'border-[#D61C1C] bg-[#D61C1C] text-white'
+                        : 'border-gray-200 bg-white text-[#444] hover:border-[#D61C1C]'
+                    }`}
+                  >
+                    {m.monthKey} ({m.orderCount})
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={paymentLedgerApi.getExportAllXlsxUrl()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                >
+                  <Download className="h-3.5 w-3.5" /> All Months (.xlsx)
+                </a>
+                {selectedMonth && (
+                  <>
+                    <a
+                      href={paymentLedgerApi.getExportMonthXlsxUrl(selectedMonth)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#D61C1C] px-4 py-2 text-xs font-bold text-white hover:bg-[#B51616]"
                     >
-                      <IndianRupee className="h-3.5 w-3.5" /> Confirm Cash Paid
+                      <Download className="h-3.5 w-3.5" /> {selectedMonth} (.xlsx)
+                    </a>
+                    <a
+                      href={paymentLedgerApi.getExportMonthCsvUrl(selectedMonth)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#141414] bg-white px-4 py-2 text-xs font-bold text-[#141414] hover:bg-[#141414] hover:text-white transition-colors"
+                    >
+                      <Download className="h-3.5 w-3.5" /> CSV
+                    </a>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {monthSummary && (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-5">
+                  <div className="text-xs font-medium text-[#6B7280]">
+                    Gross Sales ({selectedMonth})
+                  </div>
+                  <div className="mt-1 font-dish text-2xl font-extrabold text-[#D61C1C]">
+                    ₹{Number(monthSummary.grossSales).toFixed(2)}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+                  <div className="text-xs font-medium text-[#6B7280]">Subtotal</div>
+                  <div className="mt-1 font-dish text-2xl font-extrabold text-[#141414]">
+                    ₹{Number(monthSummary.subtotal).toFixed(2)}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+                  <div className="text-xs font-medium text-[#6B7280]">GST Collected</div>
+                  <div className="mt-1 font-dish text-2xl font-extrabold text-[#141414]">
+                    ₹{Number(monthSummary.gstCollected).toFixed(2)}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-xs">
+              <table className="w-full text-left text-xs">
+                <thead className="paper-surface text-[#141414] border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-3 font-bold">Order Code</th>
+                    <th className="px-4 py-3 font-bold">Customer</th>
+                    <th className="px-4 py-3 font-bold">Type</th>
+                    <th className="px-4 py-3 font-bold">Payment</th>
+                    <th className="px-4 py-3 font-bold">Subtotal</th>
+                    <th className="px-4 py-3 font-bold">GST</th>
+                    <th className="px-4 py-3 font-bold">Total Paid</th>
+                    <th className="px-4 py-3 font-bold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 text-[#444]">
+                  {monthEntries.map((e) => (
+                    <tr key={e.id} className="hover:bg-[#FAF6F1]/70">
+                      <td className="px-4 py-3 font-mono font-bold text-[#D61C1C]">
+                        {e.orderCode}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="font-semibold text-[#141414]">{e.customerName}</span>
+                        <div className="text-[11px] text-[#6B7280]">{e.customerPhone}</div>
+                      </td>
+                      <td className="px-4 py-3">{e.orderType}</td>
+                      <td className="px-4 py-3">{e.paymentMode}</td>
+                      <td className="px-4 py-3">₹{Number(e.subtotal).toFixed(2)}</td>
+                      <td className="px-4 py-3">₹{Number(e.gstAmount).toFixed(2)}</td>
+                      <td className="px-4 py-3 font-bold text-emerald-700">
+                        ₹{Number(e.grossTotal).toFixed(2)}
+                      </td>
+                      <td className="px-4 py-3">{e.ledgerStatus}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: MENU MANAGER */}
+        {activeTab === 'menu' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={handleCreateMenuItem}
+              className="grid gap-3 rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-5 md:grid-cols-6 items-center"
+            >
+              <input
+                required
+                placeholder="Dish Name *"
+                value={newItem.name}
+                onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                className={`md:col-span-2 ${inputCls}`}
+              />
+              <select
+                value={newItem.category}
+                onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
+                className={inputCls}
+              >
+                {[
+                  'Biryanis',
+                  'Starters',
+                  'Curries',
+                  'Breads',
+                  'Combos',
+                  'Desserts & Beverages',
+                ].map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <input
+                required
+                type="number"
+                step="0.01"
+                placeholder="Price (₹) *"
+                value={newItem.basePrice}
+                onChange={(e) => setNewItem({ ...newItem, basePrice: e.target.value })}
+                className={inputCls}
+              />
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#444] px-2">
+                <input
+                  type="checkbox"
+                  className="accent-[#D61C1C]"
+                  checked={newItem.veg}
+                  onChange={(e) => setNewItem({ ...newItem, veg: e.target.checked })}
+                />
+                Veg Dish
+              </label>
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#D61C1C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#B51616] transition-colors cursor-pointer"
+              >
+                <Plus className="h-4 w-4" /> Add Dish
+              </button>
+            </form>
+
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              {menuItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-xs hover:border-red-100 transition-colors"
+                >
+                  <div>
+                    <div className="text-sm font-bold text-[#141414]">{item.name}</div>
+                    <div className="text-xs text-[#6B7280] mt-0.5">
+                      {item.category} ·{' '}
+                      <span className="font-bold text-[#D61C1C]">
+                        ₹{Number(item.basePrice).toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAvailability(item)}
+                      className={`rounded-full p-1.5 cursor-pointer ${
+                        item.available ? 'text-emerald-600' : 'text-amber-500'
+                      }`}
+                      title="Toggle Stock"
+                    >
+                      {item.available ? (
+                        <ToggleRight className="h-6 w-6" />
+                      ) : (
+                        <ToggleLeft className="h-6 w-6" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteMenuItem(item.id)}
+                      className="rounded-full p-1.5 text-gray-400 hover:bg-red-50 hover:text-[#D61C1C] transition-colors cursor-pointer"
+                      title="Delete Item"
+                    >
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: MONTH-WISE EXCEL LEDGER */}
-      {activeTab === 'ledger' && (
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F5A623]/25 bg-[#24140D] p-4">
-            <div className="flex flex-wrap gap-2">
-              {ledgerMonths.map((m) => (
-                <button
-                  key={m.monthKey}
-                  onClick={() => setSelectedMonth(m.monthKey)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold border transition-all ${
-                    selectedMonth === m.monthKey
-                      ? 'border-[#F5A623] bg-[#F5A623] text-[#1A0F0A]'
-                      : 'border-[#F5A623]/20 bg-[#1A0F0A] text-[#FAF3E8]'
-                  }`}
-                >
-                  {m.monthKey} ({m.orderCount})
-                </button>
+                </div>
               ))}
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              <a
-                href={paymentLedgerApi.getExportAllXlsxUrl()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500"
-              >
-                <Download className="h-3.5 w-3.5" /> All Months (.xlsx)
-              </a>
-              {selectedMonth && (
-                <>
-                  <a
-                    href={paymentLedgerApi.getExportMonthXlsxUrl(selectedMonth)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5A623] px-3.5 py-2 text-xs font-bold text-[#1A0F0A]"
-                  >
-                    <Download className="h-3.5 w-3.5" /> {selectedMonth} (.xlsx)
-                  </a>
-                  <a
-                    href={paymentLedgerApi.getExportMonthCsvUrl(selectedMonth)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#F5A623]/40 bg-[#1A0F0A] px-3.5 py-2 text-xs font-bold text-[#F5A623]"
-                  >
-                    <Download className="h-3.5 w-3.5" /> CSV
-                  </a>
-                </>
-              )}
-            </div>
           </div>
-
-          {monthSummary && (
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-[#F5A623]/20 bg-[#2D1910] p-4">
-                <div className="text-xs text-[#FAF3E8]/60">Gross Sales ({selectedMonth})</div>
-                <div className="mt-1 text-xl font-bold text-[#F5A623]">₹{Number(monthSummary.grossSales).toFixed(2)}</div>
-              </div>
-              <div className="rounded-2xl border border-[#F5A623]/20 bg-[#2D1910] p-4">
-                <div className="text-xs text-[#FAF3E8]/60">Subtotal</div>
-                <div className="mt-1 text-xl font-bold text-[#FAF3E8]">₹{Number(monthSummary.subtotal).toFixed(2)}</div>
-              </div>
-              <div className="rounded-2xl border border-[#F5A623]/20 bg-[#2D1910] p-4">
-                <div className="text-xs text-[#FAF3E8]/60">GST Collected</div>
-                <div className="mt-1 text-xl font-bold text-[#FAF3E8]">₹{Number(monthSummary.gstCollected).toFixed(2)}</div>
-              </div>
-            </div>
-          )}
-
-          <div className="overflow-x-auto rounded-2xl border border-[#F5A623]/20 bg-[#24140D]">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#1A0F0A] text-[#F5A623]">
-                <tr>
-                  <th className="px-4 py-3">Order Code</th>
-                  <th className="px-4 py-3">Customer</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Payment</th>
-                  <th className="px-4 py-3">Subtotal</th>
-                  <th className="px-4 py-3">GST</th>
-                  <th className="px-4 py-3">Total Paid</th>
-                  <th className="px-4 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {monthEntries.map((e) => (
-                  <tr key={e.id} className="hover:bg-[#2D1910]/60">
-                    <td className="px-4 py-3 font-mono font-bold text-[#F5A623]">{e.orderCode}</td>
-                    <td className="px-4 py-3">
-                      {e.customerName}
-                      <div className="text-[11px] text-[#FAF3E8]/50">{e.customerPhone}</div>
-                    </td>
-                    <td className="px-4 py-3">{e.orderType}</td>
-                    <td className="px-4 py-3">{e.paymentMode}</td>
-                    <td className="px-4 py-3">₹{Number(e.subtotal).toFixed(2)}</td>
-                    <td className="px-4 py-3">₹{Number(e.gstAmount).toFixed(2)}</td>
-                    <td className="px-4 py-3 font-bold text-emerald-300">₹{Number(e.grossTotal).toFixed(2)}</td>
-                    <td className="px-4 py-3">{e.ledgerStatus}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: MENU MANAGER */}
-      {activeTab === 'menu' && (
-        <div className="space-y-6">
-          <form
-            onSubmit={handleCreateMenuItem}
-            className="grid gap-3 rounded-2xl border border-[#F5A623]/25 bg-[#24140D] p-5 md:grid-cols-6"
-          >
-            <input
-              required
-              placeholder="Dish Name *"
-              value={newItem.name}
-              onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-              className="md:col-span-2 rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3 py-2 text-sm text-[#FAF3E8]"
-            />
-            <select
-              value={newItem.category}
-              onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
-              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3 py-2 text-sm text-[#FAF3E8]"
-            >
-              {['Biryanis', 'Starters', 'Curries', 'Breads', 'Combos', 'Desserts & Beverages'].map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-            <input
-              required
-              type="number"
-              step="0.01"
-              placeholder="Price (₹) *"
-              value={newItem.basePrice}
-              onChange={(e) => setNewItem({ ...newItem, basePrice: e.target.value })}
-              className="rounded-xl border border-[#F5A623]/20 bg-[#1A0F0A] px-3 py-2 text-sm text-[#FAF3E8]"
-            />
-            <label className="flex items-center gap-2 text-xs text-[#FAF3E8]/80 px-2">
-              <input
-                type="checkbox"
-                checked={newItem.veg}
-                onChange={(e) => setNewItem({ ...newItem, veg: e.target.checked })}
-              />
-              Veg Dish
-            </label>
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F5A623] px-4 py-2 text-sm font-bold text-[#1A0F0A]"
-            >
-              <Plus className="h-4 w-4" /> Add Dish
-            </button>
-          </form>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {menuItems.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between rounded-2xl border border-[#F5A623]/20 bg-[#2D1910] p-4"
-              >
-                <div>
-                  <div className="text-sm font-bold text-[#FAF3E8]">{item.name}</div>
-                  <div className="text-xs text-[#FAF3E8]/60">
-                    {item.category} · ₹{Number(item.basePrice).toFixed(2)}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleToggleAvailability(item)}
-                    className={`rounded-lg p-1.5 ${item.available ? 'text-emerald-400' : 'text-amber-400'}`}
-                    title="Toggle Stock"
-                  >
-                    {item.available ? <ToggleRight className="h-6 w-6" /> : <ToggleLeft className="h-6 w-6" />}
-                  </button>
-                  <button
-                    onClick={() => handleDeleteMenuItem(item.id)}
-                    className="rounded-lg p-1.5 text-red-400 hover:bg-[#1A0F0A]"
-                    title="Delete Item"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

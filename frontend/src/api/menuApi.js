@@ -1,4 +1,4 @@
-import http from './http';
+import http from './apiClient';
 
 export const menuApi = {
   list: (params = {}) => http.get('/api/menu', { params }),

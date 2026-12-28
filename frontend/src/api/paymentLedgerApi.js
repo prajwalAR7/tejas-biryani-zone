@@ -1,4 +1,4 @@
-import http, { API_BASE_URL } from './http';
+import http, { API_BASE_URL } from './apiClient';
 
 export const paymentLedgerApi = {
   // Payments

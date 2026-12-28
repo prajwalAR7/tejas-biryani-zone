@@ -1,0 +1,39 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+/.metadata/
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse / STS
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+bin/
+
+# Java / Maven / Crash logs
+target/
+hs_err_*.log
+replay_*.log
+HELP.md
+
+# Node / Vite
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+*.properties.local

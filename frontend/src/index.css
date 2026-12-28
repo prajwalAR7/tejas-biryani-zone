@@ -2,38 +2,181 @@
 
 @layer base {
   :root {
-    --bg-espresso: #1A0F0A;
-    --bg-charcoal: #24140D;
-    --bg-card: #2D1910;
-    --accent-gold: #F5A623;
-    --accent-crimson: #D9381E;
-    --text-cream: #FAF3E8;
+    --brand-red: #D61C1C;
+    --brand-red-dark: #B51616;
+    --brand-gold: #F5A623;
+    --brand-ink: #141414;
+    --brand-muted: #6B7280;
+    --poster-cream: #EFE7DC;
+    --poster-espresso: #5A310B;
+    --poster-orange: #D15B0A;
   }
 
   body {
-    background-color: #1A0F0A;
-    color: #FAF3E8;
+    background-color: #FFFFFF;
+    color: #141414;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     margin: 0;
   }
 
-  h1, h2, h3, .font-display {
+  .font-display {
+    font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  }
+
+  .font-dish {
     font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+  }
+
+  .font-poster-tall {
+    font-family: 'Anton', Impact, sans-serif;
+  }
+
+  .font-script {
+    font-family: 'Dancing Script', Georgia, cursive;
   }
 }
 
-/* Custom subtle scrollbar */
+/* Subtle paper texture for menu banner & footer */
+.paper-surface {
+  background-color: #F4F4F4;
+  background-image:
+    radial-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 0);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
+}
+
+/* Warm cream parchment surface with subtle culinary line-art pattern */
+.poster-surface {
+  background-color: #EFE7DC;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.55), transparent 62%),
+    radial-gradient(circle at 18% 82%, rgba(209, 91, 10, 0.08), transparent 45%),
+    radial-gradient(circle at 86% 24%, rgba(209, 91, 10, 0.07), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%238c735b' stroke-opacity='0.09' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='40' cy='40' r='18'/%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3Cpath d='M130 28 C145 20 165 28 168 44 C150 54 134 46 130 28 Z'/%3E%3Cpath d='M168 44 L178 48'/%3E%3Cellipse cx='60' cy='135' rx='26' ry='14'/%3E%3Cpath d='M86 135 L112 132'/%3E%3Cpath d='M150 112 C164 112 174 124 174 138 L142 138 C142 124 146 112 150 112 Z'/%3E%3Cpath d='M148 112 L152 96'/%3E%3Cpath d='M24 185 C34 175 50 175 60 185 C50 198 34 198 24 185 Z'/%3E%3Ccircle cx='185' cy='182' r='14'/%3E%3Cpath d='M178 182 L192 182 M185 175 L185 189'/%3E%3Cpath d='M95 72 Q105 62 115 72 T135 72'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 240px 240px;
+}
+
+/* Poster vertical gradient fill matching the required reference */
+.poster-biryani-text {
+  background: linear-gradient(180deg, #E26912 0%, #C85106 60%, #A94103 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Home page entrance & ambient animations */
+@keyframes tbzFadeDown {
+  from { opacity: 0; transform: translate3d(0, -18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes tbzFadeUp {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes tbzPosterWord {
+  from { opacity: 0; transform: translate3d(0, 34px, 0) scaleX(1.18) scaleY(0.92); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scaleX(1.18) scaleY(1); }
+}
+
+@keyframes tbzBowlEnter {
+  from { opacity: 0; transform: translate3d(0, 42px, 0) scale(0.86) rotate(-8deg); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes tbzPopIn {
+  from { opacity: 0; transform: scale(0.72) rotate(-10deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes tbzFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(3deg); }
+}
+
+@keyframes tbzFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, 9px, 0) rotate(-4deg); }
+}
+
+.anim-fade-down {
+  opacity: 0;
+  animation: tbzFadeDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-fade-up {
+  opacity: 0;
+  animation: tbzFadeUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-poster-word {
+  opacity: 0;
+  animation: tbzPosterWord 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-bowl-enter {
+  opacity: 0;
+  animation: tbzBowlEnter 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-pop-float-a {
+  opacity: 0;
+  animation:
+    tbzPopIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    tbzFloatA 5.8s ease-in-out 1.1s infinite;
+}
+
+.anim-pop-float-b {
+  opacity: 0;
+  animation:
+    tbzPopIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    tbzFloatB 6.6s ease-in-out 1.25s infinite;
+}
+
+/* Scroll reveal utility */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-down,
+  .anim-fade-up,
+  .anim-poster-word,
+  .anim-bowl-enter,
+  .anim-pop-float-a,
+  .anim-pop-float-b,
+  .scroll-reveal {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Clean custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #1A0F0A;
+  background: #F4F4F4;
 }
 ::-webkit-scrollbar-thumb {
-  background: #4A2B1D;
+  background: #D1D5DB;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F5A623;
+  background: #D61C1C;
 }
