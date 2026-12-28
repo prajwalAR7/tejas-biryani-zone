@@ -1,7 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Navbar from './components/Navbar';
+import HomePage from './components/HomePage';
 import HeroBanner from './components/HeroBanner';
 import MenuSection from './components/MenuSection';
+import Footer from './components/Footer';
+import DishQuickViewModal from './components/DishQuickViewModal';
 import CartDrawer from './components/CartDrawer';
 import CateringTablesSection from './components/CateringTablesSection';
 import OrderTrackerModal from './components/OrderTrackerModal';
@@ -12,14 +15,29 @@ import CustomerAccountModal from './components/CustomerAccountModal';
 import { menuApi } from './api/menuApi';
 import { kitchenOwnerApi } from './api/kitchenOwnerApi';
 import { authDeliveryApi } from './api/authDeliveryApi';
+import { FALLBACK_MENU_GROUPED } from './data/fallbackMenu';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 export default function App() {
-  const [activeView, setActiveView] = useState('storefront'); // storefront, bookings, owner, delivery
-  const [groupedMenu, setGroupedMenu] = useState({});
+  const [activeView, setActiveView] = useState('home'); // home, menu, tables, catering, owner, delivery
+  const [groupedMenu, setGroupedMenu] = useState(FALLBACK_MENU_GROUPED);
   const [handiState, setHandiState] = useState(null);
   const [backendOnline, setBackendOnline] = useState(false);
   const [loadingMenu, setLoadingMenu] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('All Food');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [dietFilter, setDietFilter] = useState('ALL');
+  const [visibleCount, setVisibleCount] = useState(8);
+
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const raw = localStorage.getItem('tbz_favorites');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [quickViewItem, setQuickViewItem] = useState(null);
 
   const [currentUser, setCurrentUser] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
@@ -49,12 +67,12 @@ export default function App() {
       if (menuRes && Object.keys(menuRes).length > 0) {
         setGroupedMenu(menuRes);
       } else {
-        setGroupedMenu({});
+        setGroupedMenu(FALLBACK_MENU_GROUPED);
       }
       setHandiState(handiRes);
       setBackendOnline(healthRes?.status === 'UP');
     } catch {
-      setGroupedMenu({});
+      setGroupedMenu(FALLBACK_MENU_GROUPED);
       setBackendOnline(false);
     } finally {
       setLoadingMenu(false);
@@ -71,6 +89,20 @@ export default function App() {
         .catch(() => localStorage.removeItem('tbz_auth_token'));
     }
   }, [loadStorefrontData]);
+
+  const handleToggleFavorite = (itemId) => {
+    setFavorites((prev) => {
+      const next = prev.includes(itemId)
+        ? prev.filter((id) => id !== itemId)
+        : [...prev, itemId];
+      try {
+        localStorage.setItem('tbz_favorites', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const handleAddToCart = (newItem) => {
     setCartItems((prev) => {
@@ -107,48 +139,103 @@ export default function App() {
     setTrackerOpen(true);
   };
 
+  const handleOrderOnline = () => {
+    if (cartItems.length > 0) {
+      setCartOpen(true);
+      return;
+    }
+    setActiveView('menu');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoMenu = () => {
+    setActiveView('menu');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('tbz_auth_token');
     setCurrentUser(null);
-    setActiveView('storefront');
+    setActiveView('home');
     notify('success', 'Signed out successfully');
   };
 
   const cartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
+  const categoryList = useMemo(() => Object.keys(groupedMenu || {}), [groupedMenu]);
+  const filterCategories = useMemo(() => ['All Food', ...categoryList], [categoryList]);
+
+  const handleSelectCategory = (cat) => {
+    setSelectedCategory(cat);
+    setVisibleCount(8);
+  };
+
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setVisibleCount(8);
+  };
+
+  const handleDietFilterChange = (filter) => {
+    setDietFilter(filter);
+    setVisibleCount(8);
+  };
 
   return (
-    <div className="min-h-screen bg-[#1A0F0A] text-[#FAF3E8] flex flex-col">
+    <div className="min-h-screen bg-white text-[#141414] flex flex-col">
       <Navbar
         activeView={activeView}
         setActiveView={setActiveView}
         cartCount={cartCount}
         currentUser={currentUser}
+        handiState={handiState}
         onOpenCart={() => setCartOpen(true)}
         onOpenTracker={handleOpenTracker}
         onOpenAuthOrAccount={() => (currentUser ? setAccountOpen(true) : setAuthOpen(true))}
+        onOrderOnline={handleOrderOnline}
         backendOnline={backendOnline}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-10">
-        {activeView === 'storefront' && (
+      <main className="flex-1 w-full">
+        {activeView === 'home' && (
+          <HomePage
+            handiState={handiState}
+            onExploreMenu={handleGoMenu}
+            onGoBookings={() => {
+              setActiveView('tables');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
+        {activeView === 'menu' && (
           <>
             <HeroBanner
-              handiState={handiState}
-              onScrollToMenu={() =>
-                document.getElementById('menu-section')?.scrollIntoView({ behavior: 'smooth' })
-              }
-              onGoBookings={() => setActiveView('bookings')}
-              onGoOwner={() => setActiveView('owner')}
+              categories={filterCategories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={handleSelectCategory}
+              search={searchQuery}
+              onSearchChange={handleSearchChange}
+              dietFilter={dietFilter}
+              onDietFilterChange={handleDietFilterChange}
             />
             <MenuSection
               groupedMenu={groupedMenu}
               loading={loadingMenu}
+              selectedCategory={selectedCategory}
+              search={searchQuery}
+              dietFilter={dietFilter}
+              visibleCount={visibleCount}
+              onSetVisibleCount={setVisibleCount}
+              favorites={favorites}
+              onToggleFavorite={handleToggleFavorite}
+              onQuickView={(item) => setQuickViewItem(item)}
               onAddToCart={handleAddToCart}
             />
           </>
         )}
 
-        {activeView === 'bookings' && <CateringTablesSection onNotify={notify} />}
+        {activeView === 'tables' && <CateringTablesSection mode="tables" onNotify={notify} />}
+
+        {activeView === 'catering' && <CateringTablesSection mode="catering" onNotify={notify} />}
 
         {activeView === 'delivery' && (
           <DeliveryPortal
@@ -168,10 +255,24 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#F5A623]/15 bg-[#24140D] py-6 text-center text-xs text-[#FAF3E8]/60">
-        <div className="font-display text-sm font-bold text-[#F5A623]">Tejas Biryani Zone</div>
-        <div className="mt-1">No. 35, 8th Cross, Vignana Nagar, Bengaluru - 560075</div>
-      </footer>
+      <Footer
+        categories={categoryList}
+        handiState={handiState}
+        onNavigate={(view) => {
+          setActiveView(view);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onSelectCategory={handleSelectCategory}
+        onOpenTracker={handleOpenTracker}
+        onNotify={notify}
+      />
+
+      <DishQuickViewModal
+        key={quickViewItem?.id || 'closed'}
+        item={quickViewItem}
+        onClose={() => setQuickViewItem(null)}
+        onAddToCart={handleAddToCart}
+      />
 
       <CartDrawer
         isOpen={cartOpen}
@@ -215,19 +316,23 @@ export default function App() {
 
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-2xl ${
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-full border px-5 py-3 text-xs font-semibold shadow-2xl ${
             toast.type === 'error'
-              ? 'border-[#D9381E] bg-[#2D1910] text-red-200'
-              : 'border-emerald-500/50 bg-[#24140D] text-emerald-200'
+              ? 'border-red-200 bg-[#D61C1C] text-white'
+              : 'border-emerald-200 bg-[#141414] text-white'
           }`}
         >
           {toast.type === 'error' ? (
-            <AlertCircle className="h-4 w-4 text-[#D9381E]" />
+            <AlertCircle className="h-4 w-4 text-white" />
           ) : (
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           )}
           <span>{toast.message}</span>
-          <button onClick={() => setToast(null)} className="ml-2 opacity-70 hover:opacity-100">
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="ml-1 opacity-75 hover:opacity-100 cursor-pointer"
+          >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>

@@ -1,264 +1,240 @@
-import React, { useState, useMemo } from 'react';
-import { Search, ChevronDown, ChevronUp, Plus, Flame, Leaf, Sparkles } from 'lucide-react';
-import { CATEGORY_DISPLAY_LABELS } from '../data/fallbackMenu';
+import React, { useMemo } from 'react';
+import { Heart, Eye, ShoppingBag, Star, Flame, Leaf } from 'lucide-react';
+import { resolveDishImage } from '../data/dishImages';
 
-function MenuItemCard({ item, onAddToCart }) {
-  const variants = item.variants && item.variants.length > 0 ? item.variants : null;
-  const [selectedVariant, setSelectedVariant] = useState(variants ? variants[0].variantName : 'Regular');
-  const [spicePreference, setSpicePreference] = useState(item.spiceLevel || 'MEDIUM');
+const DEFAULT_VISIBLE = 8;
 
-  const activePrice = useMemo(() => {
-    if (!variants) return Number(item.basePrice || 0);
-    const found = variants.find((v) => v.variantName === selectedVariant);
-    return found ? Number(found.price) : Number(item.basePrice || 0);
-  }, [variants, selectedVariant, item.basePrice]);
+function DishCard({ item, isFavorite, onToggleFavorite, onQuickView, onAddToCart }) {
+  const defaultVariant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
+  const price = defaultVariant ? Number(defaultVariant.price) : Number(item.basePrice || 0);
+  const variantLabel = defaultVariant ? defaultVariant.variantName : 'Regular';
+  const dishImg = resolveDishImage(item);
 
   return (
-    <div
-      className={`flex flex-col justify-between rounded-2xl border p-4 transition-all ${
+    <article
+      className={`group relative flex flex-col items-center rounded-2xl border bg-white px-5 pb-6 pt-5 text-center transition-all duration-300 ${
         item.available
-          ? 'border-[#F5A623]/20 bg-[#2D1910] hover:border-[#F5A623]/50 shadow-lg shadow-black/20'
-          : 'border-white/5 bg-[#24140D]/60 opacity-60'
+          ? 'border-gray-100 hover:border-red-100 hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)]'
+          : 'border-gray-100 opacity-65'
       }`}
     >
-      <div>
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
-            {item.veg ? (
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-emerald-500 text-emerald-400" title="Veg">
-                <Leaf className="h-3 w-3" />
-              </span>
-            ) : (
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#D9381E] text-[#D9381E]" title="Non-Veg">
-                <Flame className="h-3 w-3" />
-              </span>
-            )}
-            <h4 className="font-semibold text-[#FAF3E8] text-base leading-snug">{item.name}</h4>
+      {/* Top Row: Veg dot & Favorite Heart */}
+      <div className="flex w-full items-center justify-between mb-1">
+        <span
+          className={`inline-flex h-4 w-4 items-center justify-center rounded-sm border ${
+            item.veg ? 'border-emerald-600 text-emerald-600' : 'border-[#D61C1C] text-[#D61C1C]'
+          }`}
+          title={item.veg ? 'Vegetarian' : 'Non-Vegetarian'}
+        >
+          {item.veg ? <Leaf className="h-2.5 w-2.5" /> : <Flame className="h-2.5 w-2.5" />}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => onToggleFavorite(item.id)}
+          className={`flex h-7 w-7 items-center justify-center rounded-full transition-transform hover:scale-110 cursor-pointer ${
+            isFavorite ? 'text-[#F5A623]' : 'text-gray-300 hover:text-[#F5A623]'
+          }`}
+          aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        >
+          <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+        </button>
+      </div>
+
+      {/* Centered Dish Visual */}
+      <button
+        type="button"
+        onClick={() => onQuickView(item)}
+        className="relative mb-4 flex h-36 w-full items-center justify-center transition-transform duration-300 group-hover:scale-105 cursor-pointer"
+      >
+        {dishImg.mode === 'studio' ? (
+          <img
+            src={dishImg.src}
+            alt={item.name}
+            loading="lazy"
+            className="h-36 w-36 object-contain mix-blend-multiply"
+          />
+        ) : dishImg.mode === 'bowl' ? (
+          <div className="h-36 w-36 overflow-hidden rounded-full bg-[#1C1714] p-1 shadow-[0_12px_26px_rgba(0,0,0,0.2)]">
+            <img
+              src={dishImg.src}
+              alt={item.name}
+              loading="lazy"
+              className="h-full w-full rounded-full object-cover object-center scale-[1.04]"
+            />
           </div>
-          <span className="shrink-0 rounded-lg bg-[#1A0F0A] px-2.5 py-1 text-sm font-bold text-[#F5A623] border border-[#F5A623]/20">
-            ₹{activePrice.toFixed(2)}
-          </span>
-        </div>
-
-        <p className="mt-2 text-xs text-[#FAF3E8]/70 leading-relaxed">{item.description}</p>
-
-        {/* Portion Variants */}
-        {variants && (
-          <div className="mt-3">
-            <div className="text-[11px] uppercase tracking-wider text-[#FAF3E8]/50 mb-1.5">Portion</div>
-            <div className="flex flex-wrap gap-1.5">
-              {variants.map((v) => (
-                <button
-                  key={v.variantName}
-                  type="button"
-                  onClick={() => setSelectedVariant(v.variantName)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-all ${
-                    selectedVariant === v.variantName
-                      ? 'border-[#F5A623] bg-[#F5A623] text-[#1A0F0A] font-bold'
-                      : 'border-[#F5A623]/20 bg-[#1A0F0A]/70 text-[#FAF3E8]/80 hover:border-[#F5A623]/50'
-                  }`}
-                >
-                  {v.variantName} · ₹{Number(v.price)}
-                </button>
-              ))}
-            </div>
+        ) : (
+          <div className="h-36 w-36 overflow-hidden rounded-full shadow-[0_12px_26px_rgba(0,0,0,0.16)] ring-4 ring-white">
+            <img
+              src={dishImg.src}
+              alt={item.name}
+              loading="lazy"
+              className="h-full w-full object-cover object-[70%_55%]"
+            />
           </div>
         )}
+        {!item.available && (
+          <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/75 text-[11px] font-bold uppercase tracking-wider text-[#D61C1C]">
+            Sold Out
+          </span>
+        )}
+      </button>
 
-        {/* Spice Selector */}
-        {item.spiceLevel !== 'NA' && !item.testItem && (
-          <div className="mt-3">
-            <div className="text-[11px] uppercase tracking-wider text-[#FAF3E8]/50 mb-1.5">Spice</div>
-            <div className="flex gap-1.5">
-              {['MILD', 'MEDIUM', 'SPICY'].map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setSpicePreference(lvl)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-medium border transition-all ${
-                    spicePreference === lvl
-                      ? 'border-[#D9381E] bg-[#D9381E] text-white'
-                      : 'border-white/10 bg-[#1A0F0A]/60 text-[#FAF3E8]/70 hover:border-white/25'
-                  }`}
-                >
-                  {lvl.charAt(0) + lvl.slice(1).toLowerCase()}
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* 5-Star Rating */}
+      <div className="flex items-center justify-center gap-0.5 text-[#F5A623] mb-1.5">
+        {[1, 2, 3, 4, 5].map((s) => (
+          <Star key={s} className="h-3 w-3 fill-current" />
+        ))}
+      </div>
+
+      {/* Title */}
+      <h3 className="font-dish text-[18px] font-bold text-[#141414] leading-snug line-clamp-2 min-h-[2.8rem] flex items-center justify-center">
+        {item.name}
+      </h3>
+
+      {/* Description */}
+      <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B7280] line-clamp-2 min-h-[2.2rem] px-1">
+        {item.description}
+      </p>
+
+      {/* Price */}
+      <div className="mt-2.5 text-[15px] font-extrabold text-[#D61C1C]">
+        ₹{price.toFixed(2)}
+        {defaultVariant && (
+          <span className="ml-1 text-[10px] font-medium text-[#9CA3AF]">
+            / {variantLabel}
+          </span>
         )}
       </div>
 
-      <button
-        type="button"
-        disabled={!item.available}
-        onClick={() =>
-          onAddToCart({
-            menuItemId: item.id,
-            itemName: item.name,
-            variantName: selectedVariant,
-            unitPrice: activePrice,
-            quantity: 1,
-            spicePreference,
-            isTestItem: Boolean(item.testItem),
-          })
-        }
-        className={`mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold transition-all ${
-          item.available
-            ? 'bg-[#F5A623] text-[#1A0F0A] hover:bg-[#f7b547] active:scale-[0.98]'
-            : 'bg-white/10 text-white/40 cursor-not-allowed'
-        }`}
-      >
-        <Plus className="h-4 w-4" />
-        {item.available ? 'Add to Cart' : 'Sold Out'}
-      </button>
-    </div>
+      {/* Bottom Action Buttons */}
+      <div className="mt-4 flex items-center justify-center gap-2.5 w-full">
+        <button
+          type="button"
+          onClick={() => onQuickView(item)}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-[#555] transition-all duration-200 group-hover:bg-[#D61C1C] group-hover:text-white cursor-pointer"
+          title="Quick view & choose portion/spice"
+          aria-label={`Quick view ${item.name}`}
+        >
+          <Eye className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          disabled={!item.available}
+          onClick={() =>
+            onAddToCart({
+              menuItemId: item.id,
+              itemName: item.name,
+              variantName: variantLabel,
+              unitPrice: price,
+              quantity: 1,
+              spicePreference: item.spiceLevel || 'MEDIUM',
+              isTestItem: Boolean(item.testItem),
+            })
+          }
+          className={`inline-flex h-9 flex-1 max-w-[140px] items-center justify-center gap-1.5 rounded-full border text-[12px] font-semibold transition-all duration-200 ${
+            item.available
+              ? 'border-gray-200 bg-white text-[#141414] group-hover:border-[#141414] group-hover:bg-[#141414] group-hover:text-white active:scale-95 cursor-pointer'
+              : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
+          }`}
+        >
+          <ShoppingBag className="h-3.5 w-3.5" />
+          <span>{item.available ? 'Add to Cart' : 'Sold Out'}</span>
+        </button>
+      </div>
+    </article>
   );
 }
 
-export default function MenuSection({ groupedMenu, loading, onAddToCart }) {
-  const [search, setSearch] = useState('');
-  const [dietFilter, setDietFilter] = useState('ALL'); // ALL, VEG, NON_VEG
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [openCategories, setOpenCategories] = useState({
-    Biryanis: true,
-    Starters: true,
-    Curries: false,
-    Breads: false,
-    Combos: true,
-    'Desserts & Beverages': true,
-  });
-
-  const toggleCategory = (cat) => {
-    setOpenCategories((prev) => ({ ...prev, [cat]: !prev[cat] }));
-  };
-
-  const filteredGroups = useMemo(() => {
-    const result = {};
-    const q = search.trim().toLowerCase();
-
+export default function MenuSection({
+  groupedMenu,
+  loading,
+  selectedCategory,
+  search,
+  dietFilter,
+  visibleCount,
+  onSetVisibleCount,
+  favorites,
+  onToggleFavorite,
+  onQuickView,
+  onAddToCart,
+}) {
+  const allItems = useMemo(() => {
+    const q = (search || '').trim().toLowerCase();
+    const flat = [];
     Object.entries(groupedMenu || {}).forEach(([category, items]) => {
-      const filtered = (items || []).filter((item) => {
-        if (dietFilter === 'VEG' && !item.veg) return false;
-        if (dietFilter === 'NON_VEG' && item.veg) return false;
-        if (onlyAvailable && !item.available) return false;
+      if (selectedCategory !== 'All Food' && category !== selectedCategory) return;
+      (items || []).forEach((item) => {
+        if (dietFilter === 'VEG' && !item.veg) return;
+        if (dietFilter === 'NON_VEG' && item.veg) return;
         if (q) {
-          const matchName = item.name?.toLowerCase().includes(q);
-          const matchDesc = item.description?.toLowerCase().includes(q);
-          if (!matchName && !matchDesc) return false;
+          const hit =
+            item.name?.toLowerCase().includes(q) ||
+            item.description?.toLowerCase().includes(q) ||
+            category.toLowerCase().includes(q);
+          if (!hit) return;
         }
-        return true;
+        flat.push({ ...item, category: item.category || category });
       });
-      if (filtered.length > 0) {
-        result[category] = filtered;
-      }
     });
-    return result;
-  }, [groupedMenu, search, dietFilter, onlyAvailable]);
+    return flat;
+  }, [groupedMenu, selectedCategory, dietFilter, search]);
+
+  const visibleItems = allItems.slice(0, visibleCount);
+  const hasMore = visibleCount < allItems.length;
 
   return (
-    <section id="menu-section" className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#FAF3E8]">
-            Royal Dum Menu
-          </h2>
-          <p className="text-sm text-[#FAF3E8]/65">
-            Select your portion size & spice level. 5% GST applies (0% GST on ₹1 Test Chocolate).
-          </p>
-        </div>
-
-        {/* Search & Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#F5A623]/70" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search biryani, kabab..."
-              className="w-56 rounded-xl border border-[#F5A623]/25 bg-[#24140D] py-2 pl-9 pr-3 text-sm text-[#FAF3E8] placeholder-[#FAF3E8]/40 focus:border-[#F5A623] focus:outline-none"
-            />
-          </div>
-
-          {['ALL', 'VEG', 'NON_VEG'].map((f) => (
-            <button
-              key={f}
-              onClick={() => setDietFilter(f)}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
-                dietFilter === f
-                  ? 'border-[#F5A623] bg-[#F5A623] text-[#1A0F0A]'
-                  : 'border-[#F5A623]/20 bg-[#24140D] text-[#FAF3E8]/80 hover:border-[#F5A623]/50'
-              }`}
-            >
-              {f === 'ALL' ? 'All' : f === 'VEG' ? 'Veg Only' : 'Non-Veg'}
-            </button>
-          ))}
-
-          <button
-            onClick={() => setOnlyAvailable((v) => !v)}
-            className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
-              onlyAvailable
-                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                : 'border-[#F5A623]/20 bg-[#24140D] text-[#FAF3E8]/80 hover:border-[#F5A623]/50'
-            }`}
-          >
-            In Stock Only
-          </button>
-        </div>
-      </div>
-
-      {/* Loading Skeleton */}
+    <section id="menu-section" className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-12">
+      {/* 4-Column Product Grid */}
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-52 animate-pulse rounded-2xl bg-[#2D1910] border border-[#F5A623]/10" />
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+            <div
+              key={n}
+              className="h-[340px] animate-pulse rounded-2xl border border-gray-100 bg-gray-50"
+            />
           ))}
         </div>
-      ) : Object.keys(filteredGroups).length === 0 ? (
-        <div className="rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-10 text-center text-[#FAF3E8]/65">
-          No dishes match your search or filters.
+      ) : visibleItems.length === 0 ? (
+        <div className="rounded-2xl border border-gray-100 bg-[#FAFAFA] p-12 text-center text-sm text-[#6B7280]">
+          No dishes match your current filter. Try switching category or clearing your search.
         </div>
       ) : (
-        <div className="space-y-4">
-          {Object.entries(filteredGroups).map(([category, items]) => {
-            const isOpen = openCategories[category] ?? true;
-            const displayTitle = CATEGORY_DISPLAY_LABELS[category] || category;
-            return (
-              <div
-                key={category}
-                className="overflow-hidden rounded-2xl border border-[#F5A623]/20 bg-[#24140D]"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleCategory(category)}
-                  className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-[#2D1910]/60 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-lg sm:text-xl font-bold text-[#F5A623]">
-                      {displayTitle}
-                    </span>
-                    <span className="rounded-full bg-[#1A0F0A] px-2.5 py-0.5 text-xs font-semibold text-[#FAF3E8]/80 border border-[#F5A623]/20">
-                      {items.length}
-                    </span>
-                  </div>
-                  {isOpen ? (
-                    <ChevronUp className="h-5 w-5 text-[#F5A623]" />
-                  ) : (
-                    <ChevronDown className="h-5 w-5 text-[#F5A623]" />
-                  )}
-                </button>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {visibleItems.map((item) => (
+            <DishCard
+              key={`${item.category}-${item.id}`}
+              item={item}
+              isFavorite={favorites.includes(item.id)}
+              onToggleFavorite={onToggleFavorite}
+              onQuickView={onQuickView}
+              onAddToCart={onAddToCart}
+            />
+          ))}
+        </div>
+      )}
 
-                {isOpen && (
-                  <div className="grid gap-4 border-t border-[#F5A623]/10 p-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {items.map((item) => (
-                      <MenuItemCard key={item.id} item={item} onAddToCart={onAddToCart} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+      {/* Load More / Show Less */}
+      {!loading && allItems.length > DEFAULT_VISIBLE && (
+        <div className="mt-12 flex justify-center">
+          {hasMore ? (
+            <button
+              type="button"
+              onClick={() => onSetVisibleCount(allItems.length)}
+              className="rounded-full bg-[#D61C1C] px-10 py-3 text-[13px] font-semibold text-white shadow-[0_8px_20px_rgba(214,28,28,0.28)] hover:bg-[#B51616] transition-all active:scale-95 cursor-pointer"
+            >
+              Load More
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onSetVisibleCount(DEFAULT_VISIBLE)}
+              className="rounded-full border border-gray-300 bg-white px-8 py-2.5 text-[13px] font-semibold text-[#141414] hover:border-[#D61C1C] hover:text-[#D61C1C] transition-all cursor-pointer"
+            >
+              Show Less
+            </button>
+          )}
         </div>
       )}
     </section>

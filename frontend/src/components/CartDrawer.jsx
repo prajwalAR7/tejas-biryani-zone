@@ -1,10 +1,29 @@
 import React, { useState, useEffect } from 'react';
-import { X, Trash2, Plus, Minus, Tag, CreditCard, Zap, CheckCircle2, Receipt, Loader2, QrCode, ExternalLink, Copy, MapPin } from 'lucide-react';
+import {
+  X,
+  Trash2,
+  Plus,
+  Minus,
+  Tag,
+  CreditCard,
+  Zap,
+  CheckCircle2,
+  Receipt,
+  Loader2,
+  QrCode,
+  ExternalLink,
+  Copy,
+  MapPin,
+  ShoppingBag,
+} from 'lucide-react';
 import { cartOrderApi } from '../api/cartOrderApi';
 import { paymentLedgerApi } from '../api/paymentLedgerApi';
 
 const UPI_ID = '9019722495@ybl';
 const MERCHANT_NAME = 'Tejas Biryani Zone';
+
+const inputCls =
+  'w-full rounded-xl border border-gray-200 bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#141414] placeholder-gray-400 focus:border-[#D61C1C] focus:bg-white focus:outline-none transition-colors';
 
 export default function CartDrawer({
   isOpen,
@@ -119,7 +138,6 @@ export default function CartDrawer({
         setLongitude(lng);
         setDeliveryPinLabel('Live GPS Location');
 
-        // Always overwrite manual deliveryAddress with resolved live location
         let resolvedAddress = `Live GPS (${lat}, ${lng}), Bengaluru`;
         try {
           const resp = await fetch(
@@ -216,7 +234,7 @@ export default function CartDrawer({
         description: `Order ${rzpData.orderCode}`,
         order_id: rzpData.razorpayOrderId,
         prefill: { name: customerName, contact: customerPhone },
-        theme: { color: '#F5A623' },
+        theme: { color: '#D61C1C' },
         handler: async (response) => {
           try {
             const verifyRes = await paymentLedgerApi.verifyRazorpay({
@@ -251,21 +269,37 @@ export default function CartDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
-      <div className="flex h-full w-full max-w-md flex-col border-l border-[#F5A623]/25 bg-[#1A0F0A] shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
+      onClick={() => {
+        setReceipt(null);
+        onClose();
+      }}
+    >
+      <div
+        className="flex h-full w-full max-w-md flex-col bg-white text-[#141414] shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#F5A623]/20 bg-[#24140D] px-5 py-4">
-          <h3 className="font-display text-xl font-bold text-[#F5A623]">
-            {receipt ? 'Digital Receipt' : 'Your Biryani Cart'}
-          </h3>
+        <div className="flex items-center justify-between border-b border-gray-100 paper-surface px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#D61C1C]/10 text-[#D61C1C]">
+              {receipt ? <Receipt className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
+            </span>
+            <h3 className="font-dish text-xl font-bold text-[#141414]">
+              {receipt ? 'Digital Receipt' : 'Your Biryani Cart'}
+            </h3>
+          </div>
           <button
+            type="button"
             onClick={() => {
               setReceipt(null);
               onClose();
             }}
-            className="rounded-lg p-1.5 text-[#FAF3E8]/70 hover:bg-[#2D1910] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white border border-gray-200 text-[#555] hover:bg-[#D61C1C] hover:border-[#D61C1C] hover:text-white transition-colors cursor-pointer"
+            aria-label="Close cart"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -273,37 +307,41 @@ export default function CartDrawer({
         {receipt ? (
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
             <div
-              className={`rounded-2xl border p-4 text-center ${
+              className={`rounded-2xl border p-5 text-center ${
                 receipt.paymentVerified
-                  ? 'border-emerald-500/40 bg-emerald-500/10'
-                  : 'border-amber-500/40 bg-amber-500/10'
+                  ? 'border-emerald-200 bg-emerald-50'
+                  : 'border-amber-200 bg-amber-50'
               }`}
             >
               <CheckCircle2
                 className={`mx-auto h-10 w-10 ${
-                  receipt.paymentVerified ? 'text-emerald-400' : 'text-amber-400'
+                  receipt.paymentVerified ? 'text-emerald-600' : 'text-amber-600'
                 }`}
               />
-              <div className="mt-2 font-display text-lg font-bold text-[#FAF3E8]">
-                {receipt.paymentVerified ? 'Paid & Verified!' : 'Order Placed — Payment Pending Verification'}
+              <div className="mt-2 font-dish text-lg font-bold text-[#141414]">
+                {receipt.paymentVerified
+                  ? 'Paid & Verified!'
+                  : 'Order Placed — Payment Pending Verification'}
               </div>
-              <div className="text-xs text-[#F5A623] font-mono mt-1">{receipt.orderCode}</div>
-              <div className="mt-1 text-xs text-[#FAF3E8]/70">
+              <div className="mt-1 inline-block rounded-full bg-white px-3 py-0.5 font-mono text-xs font-bold text-[#D61C1C] border border-gray-200">
+                {receipt.orderCode}
+              </div>
+              <div className="mt-2 text-xs text-[#6B7280]">
                 {receipt.paymentVerified
                   ? `Logged to Month Ledger: ${receipt.monthKey}`
                   : 'Owner/Admin has been notified and will verify your payment shortly.'}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-4 space-y-2 text-sm">
-              <div className="flex items-center gap-2 font-bold text-[#F5A623]">
-                <Receipt className="h-4 w-4" />
+            <div className="rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-4 space-y-2.5 text-sm">
+              <div className="flex items-center gap-2 font-bold text-[#141414]">
+                <Receipt className="h-4 w-4 text-[#D61C1C]" />
                 {receipt.restaurant}
               </div>
-              <div className="text-xs text-[#FAF3E8]/60">{receipt.address}</div>
-              <div className="border-t border-[#F5A623]/15 pt-2 space-y-1.5">
+              <div className="text-xs text-[#6B7280]">{receipt.address}</div>
+              <div className="border-t border-[#E5D7C6] pt-2.5 space-y-1.5">
                 {(receipt.items || []).map((it, idx) => (
-                  <div key={idx} className="flex justify-between text-xs">
+                  <div key={idx} className="flex justify-between text-xs text-[#333]">
                     <span>
                       {it.quantity}x {it.itemName} ({it.variantName})
                     </span>
@@ -311,7 +349,7 @@ export default function CartDrawer({
                   </div>
                 ))}
               </div>
-              <div className="border-t border-[#F5A623]/15 pt-2 space-y-1 text-xs text-[#FAF3E8]/80">
+              <div className="border-t border-[#E5D7C6] pt-2.5 space-y-1 text-xs text-[#555]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span>₹{Number(receipt.subtotal).toFixed(2)}</span>
@@ -324,42 +362,49 @@ export default function CartDrawer({
                   <span>GST</span>
                   <span>₹{Number(receipt.gstAmount).toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-base font-bold text-[#F5A623] pt-1 border-t border-[#F5A623]/15">
-                  <span>Total Paid ({receipt.paymentMode})</span>
+                <div className="flex justify-between text-base font-extrabold text-[#D61C1C] pt-2 border-t border-[#E5D7C6]">
+                  <span>Total ({receipt.paymentMode})</span>
                   <span>₹{Number(receipt.grandTotal).toFixed(2)}</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
               {onTrackOrder && (
                 <button
+                  type="button"
                   onClick={() => {
                     const code = receipt.orderCode;
                     setReceipt(null);
                     onClose();
                     onTrackOrder(code);
                   }}
-                  className="flex-1 rounded-xl border border-[#F5A623] bg-[#2D1910] py-3 text-sm font-bold text-[#F5A623]"
+                  className="flex-1 rounded-full border-2 border-[#141414] bg-white py-3 text-sm font-bold text-[#141414] hover:bg-[#141414] hover:text-white transition-colors cursor-pointer"
                 >
                   Track Live
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => {
                   setReceipt(null);
                   onClose();
                 }}
-                className="flex-1 rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A]"
+                className="flex-1 rounded-full bg-[#D61C1C] py-3 text-sm font-bold text-white hover:bg-[#B51616] transition-colors cursor-pointer"
               >
                 Done
               </button>
             </div>
           </div>
         ) : cartItems.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-[#FAF3E8]/60">
-            <p className="text-base font-medium">Your cart is empty.</p>
-            <p className="mt-1 text-xs">Add Biryanis, Starters, or try the ₹1 Test Chocolate!</p>
+          <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FAF6F1] text-[#D61C1C] mb-4">
+              <ShoppingBag className="h-7 w-7" />
+            </span>
+            <p className="font-dish text-xl font-bold text-[#141414]">Your cart is empty</p>
+            <p className="mt-1.5 text-xs text-[#6B7280] max-w-[220px]">
+              Add Biryanis, Starters, or try the ₹1 Test Chocolate from our menu!
+            </p>
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto p-5 space-y-5">
@@ -368,31 +413,40 @@ export default function CartDrawer({
               {cartItems.map((item, idx) => (
                 <div
                   key={`${item.menuItemId}-${item.variantName}-${item.spicePreference}`}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#F5A623]/15 bg-[#2D1910] p-3"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-[#FAFAFA] p-3.5"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-semibold text-[#FAF3E8]">{item.itemName}</div>
-                    <div className="text-xs text-[#FAF3E8]/60">
-                      {item.variantName} · {item.spicePreference} · ₹{Number(item.unitPrice).toFixed(2)}
+                    <div className="truncate text-sm font-bold text-[#141414]">{item.itemName}</div>
+                    <div className="text-[11px] text-[#6B7280] mt-0.5">
+                      {item.variantName} · {item.spicePreference} ·{' '}
+                      <span className="font-bold text-[#D61C1C]">
+                        ₹{Number(item.unitPrice).toFixed(2)}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => onUpdateQty(idx, item.quantity - 1)}
-                      className="rounded-lg border border-[#F5A623]/30 p-1 text-[#F5A623] hover:bg-[#1A0F0A]"
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 bg-white text-[#141414] hover:border-[#D61C1C] hover:text-[#D61C1C] cursor-pointer"
+                      aria-label="Decrease quantity"
                     >
-                      <Minus className="h-3.5 w-3.5" />
+                      <Minus className="h-3 w-3" />
                     </button>
-                    <span className="w-5 text-center text-sm font-bold">{item.quantity}</span>
+                    <span className="w-5 text-center text-xs font-extrabold">{item.quantity}</span>
                     <button
+                      type="button"
                       onClick={() => onUpdateQty(idx, item.quantity + 1)}
-                      className="rounded-lg border border-[#F5A623]/30 p-1 text-[#F5A623] hover:bg-[#1A0F0A]"
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 bg-white text-[#141414] hover:border-[#D61C1C] hover:text-[#D61C1C] cursor-pointer"
+                      aria-label="Increase quantity"
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-3 w-3" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => onRemoveItem(idx)}
-                      className="ml-1 text-red-400 hover:text-red-300"
+                      className="ml-1.5 text-gray-400 hover:text-[#D61C1C] cursor-pointer"
+                      aria-label="Remove item"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -403,7 +457,7 @@ export default function CartDrawer({
 
             {/* Order Type */}
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FAF3E8]/60">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
                 Order Type
               </label>
               <div className="mt-2 grid grid-cols-3 gap-2">
@@ -412,10 +466,10 @@ export default function CartDrawer({
                     key={t}
                     type="button"
                     onClick={() => setOrderType(t)}
-                    className={`rounded-xl border py-2 text-xs font-bold transition-all ${
+                    className={`rounded-full border py-2 text-[11px] font-bold transition-all cursor-pointer ${
                       orderType === t
-                        ? 'border-[#F5A623] bg-[#F5A623] text-[#1A0F0A]'
-                        : 'border-[#F5A623]/20 bg-[#24140D] text-[#FAF3E8]/80'
+                        ? 'border-[#D61C1C] bg-[#D61C1C] text-white shadow-sm'
+                        : 'border-gray-200 bg-white text-[#444] hover:border-[#D61C1C]'
                     }`}
                   >
                     {t.replace('_', ' ')}
@@ -427,19 +481,19 @@ export default function CartDrawer({
             {/* Promo Code */}
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Tag className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#F5A623]/70" />
+                <Tag className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
                   value={promoCode}
                   onChange={(e) => setPromoCode(e.target.value)}
                   placeholder="Promo: TEJAS10, BIRYANI50"
-                  className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] py-2 pl-9 pr-3 text-xs text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                  className="w-full rounded-full border border-gray-200 bg-[#FAFAFA] py-2 pl-9 pr-3 text-xs text-[#141414] placeholder-gray-400 focus:border-[#D61C1C] focus:bg-white focus:outline-none"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleApplyPromo}
-                className="rounded-xl border border-[#F5A623]/40 bg-[#2D1910] px-3.5 py-2 text-xs font-bold text-[#F5A623] hover:bg-[#F5A623] hover:text-[#1A0F0A]"
+                className="rounded-full bg-[#141414] px-5 py-2 text-xs font-bold text-white hover:bg-[#D61C1C] transition-colors cursor-pointer"
               >
                 Apply
               </button>
@@ -452,29 +506,29 @@ export default function CartDrawer({
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Customer Name *"
-                className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2.5 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                className={inputCls}
               />
               <input
                 type="tel"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="Phone Number *"
-                className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2.5 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                className={inputCls}
               />
               {orderType === 'DELIVERY' && (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-[#FAF3E8]/65">Delivery Location</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-[#6B7280]">Delivery Location</span>
                     <button
                       type="button"
                       onClick={handleUseMyGps}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#F5A623]/40 bg-[#2D1910] px-2.5 py-1 text-[11px] font-bold text-[#F5A623] hover:bg-[#F5A623] hover:text-[#1A0F0A]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#D61C1C]/30 bg-red-50 px-3 py-1 text-[11px] font-bold text-[#D61C1C] hover:bg-[#D61C1C] hover:text-white transition-colors cursor-pointer"
                     >
-                      <MapPin className="h-3 w-3" /> Use My Current GPS Location
+                      <MapPin className="h-3 w-3" /> Use Live GPS
                     </button>
                   </div>
                   {latitude != null && (
-                    <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 text-[11px] text-emerald-300">
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-800">
                       GPS Attached: {latitude.toFixed(5)}, {longitude.toFixed(5)}
                     </div>
                   )}
@@ -483,14 +537,14 @@ export default function CartDrawer({
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
                     placeholder="Vignana Nagar / Bengaluru Delivery Address *"
-                    className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                    className={inputCls}
                   />
                   <input
                     type="text"
                     value={locationNotes}
                     onChange={(e) => setLocationNotes(e.target.value)}
                     placeholder="Landmark / Gate / Floor instructions"
-                    className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2 text-xs text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                    className={inputCls}
                   />
                 </div>
               )}
@@ -500,7 +554,7 @@ export default function CartDrawer({
                   value={tableNumber}
                   onChange={(e) => setTableNumber(e.target.value)}
                   placeholder="Table Number (optional)"
-                  className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2.5 text-sm text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                  className={inputCls}
                 />
               )}
               <input
@@ -508,41 +562,41 @@ export default function CartDrawer({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Cooking instructions (optional)"
-                className="w-full rounded-xl border border-[#F5A623]/20 bg-[#24140D] px-3.5 py-2 text-xs text-[#FAF3E8] focus:border-[#F5A623] focus:outline-none"
+                className={inputCls}
               />
             </div>
 
             {/* Live Quote Breakdown */}
-            <div className="rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-4 space-y-1.5 text-xs">
+            <div className="rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] p-4 space-y-1.5 text-xs">
               {quoteLoading ? (
-                <div className="flex items-center gap-2 text-[#F5A623]">
+                <div className="flex items-center gap-2 text-[#D61C1C] font-semibold">
                   <Loader2 className="h-4 w-4 animate-spin" /> Calculating total...
                 </div>
               ) : quote ? (
                 <>
-                  <div className="flex justify-between text-[#FAF3E8]/80">
+                  <div className="flex justify-between text-[#555]">
                     <span>Subtotal</span>
-                    <span>₹{Number(quote.subtotal).toFixed(2)}</span>
+                    <span className="font-semibold">₹{Number(quote.subtotal).toFixed(2)}</span>
                   </div>
                   {Number(quote.discountAmount) > 0 && (
-                    <div className="flex justify-between text-emerald-400">
+                    <div className="flex justify-between text-emerald-700 font-semibold">
                       <span>Discount</span>
                       <span>-₹{Number(quote.discountAmount).toFixed(2)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-[#FAF3E8]/80">
+                  <div className="flex justify-between text-[#555]">
                     <span>Packaging Fee</span>
-                    <span>₹{Number(quote.packagingFee).toFixed(2)}</span>
+                    <span className="font-semibold">₹{Number(quote.packagingFee).toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-[#FAF3E8]/80">
+                  <div className="flex justify-between text-[#555]">
                     <span>Delivery Fee</span>
-                    <span>₹{Number(quote.deliveryFee).toFixed(2)}</span>
+                    <span className="font-semibold">₹{Number(quote.deliveryFee).toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-[#FAF3E8]/80">
+                  <div className="flex justify-between text-[#555]">
                     <span>GST {quote.containsOnlyTestItem ? '(0%)' : '(5%)'}</span>
-                    <span>₹{Number(quote.gstAmount).toFixed(2)}</span>
+                    <span className="font-semibold">₹{Number(quote.gstAmount).toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-[#F5A623]/20 pt-2 text-base font-bold text-[#F5A623]">
+                  <div className="flex justify-between border-t border-[#E5D7C6] pt-2 text-base font-extrabold text-[#D61C1C]">
                     <span>Grand Total</span>
                     <span>₹{Number(quote.grandTotal).toFixed(2)}</span>
                   </div>
@@ -551,10 +605,10 @@ export default function CartDrawer({
             </div>
 
             {/* UPI QR & Direct Deep Link */}
-            <div className="rounded-2xl border border-[#F5A623]/25 bg-[#24140D] p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#F5A623]">
-                  <QrCode className="h-4 w-4" />
+            <div className="rounded-2xl border border-gray-100 bg-[#FAFAFA] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#141414]">
+                  <QrCode className="h-4 w-4 text-[#D61C1C]" />
                   Scan & Pay via UPI
                 </div>
                 <button
@@ -563,24 +617,24 @@ export default function CartDrawer({
                     navigator.clipboard?.writeText(UPI_ID);
                     onNotify('success', `Copied UPI ID: ${UPI_ID}`);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#F5A623]/30 px-2 py-1 text-[11px] text-[#F5A623] hover:bg-[#1A0F0A]"
+                  className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-medium text-[#333] hover:border-[#D61C1C] hover:text-[#D61C1C] cursor-pointer"
                 >
                   <Copy className="h-3 w-3" /> {UPI_ID}
                 </button>
               </div>
 
-              <div className="flex flex-col items-center gap-2 rounded-xl bg-[#1A0F0A] p-3">
+              <div className="flex flex-col items-center gap-2.5 rounded-xl bg-white border border-gray-100 p-3">
                 <img
                   src="/images/upi-scanner.jpeg"
                   alt="UPI QR Scanner for 9019722495@ybl"
-                  className="h-44 w-44 rounded-xl object-contain bg-white p-1.5"
+                  className="h-40 w-40 rounded-xl object-contain"
                 />
-                <div className="text-[11px] text-[#FAF3E8]/70">
-                  UPI ID: <span className="font-mono font-bold text-[#F5A623]">{UPI_ID}</span>
+                <div className="text-[11px] text-[#6B7280]">
+                  UPI ID: <span className="font-mono font-bold text-[#141414]">{UPI_ID}</span>
                 </div>
                 <a
                   href={`upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${quote ? Number(quote.grandTotal).toFixed(2) : '1.00'}&cu=INR`}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#F5A623]/40 bg-[#2D1910] py-2 text-xs font-bold text-[#F5A623] hover:bg-[#F5A623] hover:text-[#1A0F0A] transition-all"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-[#FAFAFA] py-2 text-xs font-bold text-[#141414] hover:border-[#141414] hover:bg-[#141414] hover:text-white transition-all"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   Open UPI App (₹{quote ? Number(quote.grandTotal).toFixed(2) : '1.00'})
@@ -594,17 +648,19 @@ export default function CartDrawer({
                 type="button"
                 disabled={submitting}
                 onClick={handleRazorpayCheckout}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A] shadow-lg shadow-[#F5A623]/20 hover:bg-[#f7b547] disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D61C1C] py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(214,28,28,0.28)] hover:bg-[#B51616] disabled:opacity-50 transition-all cursor-pointer"
               >
                 <CreditCard className="h-4 w-4" />
-                {submitting ? 'Processing...' : `Pay ₹${quote ? Number(quote.grandTotal).toFixed(2) : ''} via Razorpay`}
+                {submitting
+                  ? 'Processing...'
+                  : `Pay ₹${quote ? Number(quote.grandTotal).toFixed(2) : ''} via Razorpay`}
               </button>
 
               <button
                 type="button"
                 disabled={submitting}
                 onClick={handlePlacePendingOrder}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#F5A623]/40 bg-[#D9381E] py-2.5 text-xs font-bold text-white hover:bg-[#e5462b] disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#141414] py-2.5 text-xs font-bold text-white hover:bg-[#2a2a2a] disabled:opacity-50 transition-all cursor-pointer"
               >
                 <Zap className="h-4 w-4 text-[#F5A623]" />
                 Place Order (Pay via UPI QR / Cash)

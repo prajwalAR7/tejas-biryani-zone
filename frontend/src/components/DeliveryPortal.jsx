@@ -1,6 +1,44 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Bike, MapPin, Navigation, CheckCircle2, ExternalLink, RefreshCw, Radio, Square } from 'lucide-react';
+import {
+  Bike,
+  MapPin,
+  Navigation,
+  CheckCircle2,
+  ExternalLink,
+  RefreshCw,
+  Radio,
+  Square,
+} from 'lucide-react';
 import { authDeliveryApi } from '../api/authDeliveryApi';
+
+function ConsoleBanner({ eyebrow, title, accent, subtitle }) {
+  return (
+    <section className="relative overflow-hidden paper-surface pt-10 pb-14 sm:pt-12 sm:pb-16">
+      <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
+        <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#D61C1C]">
+          {eyebrow}
+        </p>
+        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#141414] sm:text-[42px] leading-tight">
+          {title}{' '}
+          <span className="font-dish text-[#D61C1C]">{accent}</span>
+        </h1>
+        <p className="mt-2.5 text-sm leading-relaxed text-[#6B7280]">{subtitle}</p>
+      </div>
+
+      <svg
+        viewBox="0 0 1440 54"
+        preserveAspectRatio="none"
+        className="absolute bottom-0 left-0 h-8 w-full sm:h-11"
+        aria-hidden="true"
+      >
+        <path
+          d="M0,26 L48,18 L92,30 L146,16 L204,28 L260,14 L322,30 L388,18 L442,26 L508,14 L574,30 L640,18 L708,28 L774,14 L842,26 L910,16 L976,30 L1042,18 L1106,28 L1172,14 L1238,26 L1308,18 L1374,30 L1440,20 L1440,54 L0,54 Z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    </section>
+  );
+}
 
 export default function DeliveryPortal({ currentUser, onOpenAuth, onNotify }) {
   const [orders, setOrders] = useState([]);
@@ -32,20 +70,35 @@ export default function DeliveryPortal({ currentUser, onOpenAuth, onNotify }) {
 
   if (!currentUser || !['DELIVERY', 'ADMIN', 'OWNER'].includes(currentUser.role)) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-[#F5A623]/30 bg-[#24140D] p-8 text-center shadow-2xl">
-        <Bike className="mx-auto h-12 w-12 text-[#F5A623]" />
-        <h2 className="mt-4 font-display text-2xl font-bold text-[#FAF3E8]">
-          Delivery Rider Console
-        </h2>
-        <p className="mt-2 text-xs text-[#FAF3E8]/65">
-          Sign in with your Delivery account (e.g. <span className="font-mono text-[#F5A623]">rider1</span>) to view assigned orders and share live GPS.
-        </p>
-        <button
-          onClick={onOpenAuth}
-          className="mt-5 w-full rounded-xl bg-[#F5A623] py-3 text-sm font-bold text-[#1A0F0A]"
-        >
-          Sign In as Delivery Rider
-        </button>
+      <div className="w-full bg-white">
+        <ConsoleBanner
+          eyebrow="Fleet Operations"
+          title="Delivery Rider"
+          accent="Console"
+          subtitle="View assigned orders, navigate to customers, and broadcast live GPS updates."
+        />
+        <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
+          <div className="rounded-3xl border border-gray-100 bg-white p-8 text-center shadow-[0_18px_45px_rgba(0,0,0,0.06)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D61C1C]/10 text-[#D61C1C]">
+              <Bike className="h-7 w-7" />
+            </span>
+            <h2 className="mt-4 font-dish text-2xl font-bold text-[#141414]">
+              Rider Sign In Required
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
+              Sign in with your Delivery account (e.g.{' '}
+              <span className="font-mono font-bold text-[#D61C1C]">rider1</span>) to view assigned
+              orders and share live GPS.
+            </p>
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="mt-6 w-full rounded-full bg-[#D61C1C] py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(214,28,28,0.28)] hover:bg-[#B51616] transition-all cursor-pointer"
+            >
+              Sign In as Delivery Rider
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -116,106 +169,141 @@ export default function DeliveryPortal({ currentUser, onOpenAuth, onNotify }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#F5A623]/20 bg-[#24140D] p-5">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-[#FAF3E8]">
-            Delivery Console · {currentUser.fullName}
-          </h2>
-          <p className="text-xs text-[#FAF3E8]/60">
-            {currentUser.vehicleInfo || 'Vignana Nagar Delivery Fleet'} · {orders.length} assigned orders
-          </p>
-        </div>
-        <button
-          onClick={loadAssigned}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#F5A623]/30 px-3.5 py-2 text-xs font-bold text-[#F5A623] hover:bg-[#1A0F0A]"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-        </button>
-      </div>
+    <div className="w-full bg-white">
+      <ConsoleBanner
+        eyebrow="Fleet Operations"
+        title="Delivery"
+        accent="Console"
+        subtitle={`${currentUser.fullName} · ${currentUser.vehicleInfo || 'Vignana Nagar Delivery Fleet'}`}
+      />
 
-      {orders.length === 0 ? (
-        <div className="rounded-2xl border border-[#F5A623]/15 bg-[#24140D] p-10 text-center text-sm text-[#FAF3E8]/60">
-          No delivery orders assigned to you yet. Ask Admin/Owner to assign an order.
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {orders.map((order) => (
-            <div key={order.id} className="rounded-2xl border border-[#F5A623]/25 bg-[#2D1910] p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-base font-bold text-[#F5A623]">{order.orderCode}</span>
-                <span className="rounded-full bg-[#D9381E] px-3 py-0.5 text-xs font-bold text-white">
-                  {order.deliveryStage}
-                </span>
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-6">
+        {/* Status Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#EFE5D8] bg-[#FAF6F1] px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D61C1C]/10 text-[#D61C1C]">
+              <Bike className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-sm font-extrabold text-[#141414]">
+                {orders.length} Assigned {orders.length === 1 ? 'Order' : 'Orders'}
               </div>
-
-              <div className="text-xs space-y-1 text-[#FAF3E8]/85">
-                <div>
-                  <strong>{order.customerName}</strong> · {order.customerPhone} · ₹{Number(order.grandTotal).toFixed(2)}
-                </div>
-                {order.deliveryAddress && (
-                  <div className="flex items-start gap-1.5 text-[#FAF3E8]/75">
-                    <MapPin className="h-3.5 w-3.5 text-[#F5A623] shrink-0 mt-0.5" />
-                    <span>{order.deliveryAddress}</span>
-                  </div>
-                )}
-                {order.latitude != null && (
-                  <a
-                    href={`https://maps.google.com/?q=${order.latitude},${order.longitude}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[#F5A623] font-semibold hover:underline"
-                  >
-                    Navigate to Customer Pin <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
-
-              {/* Live GPS Controls */}
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
-                {sharingOrderId === order.id ? (
-                  <button
-                    onClick={stopLiveSharing}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-xs font-bold text-white"
-                  >
-                    <Square className="h-3.5 w-3.5" /> Stop GPS Sharing
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => startLiveSharing(order.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500"
-                  >
-                    <Radio className="h-3.5 w-3.5" /> Start Live Location Sharing
-                  </button>
-                )}
-
-                <button
-                  onClick={() => simulateGpsPing(order.id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#F5A623]/40 bg-[#1A0F0A] px-3 py-2 text-xs font-bold text-[#F5A623]"
-                >
-                  <Navigation className="h-3.5 w-3.5" /> Test GPS Ping
-                </button>
-              </div>
-
-              {/* Delivery Stage Buttons */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => updateStage(order.id, 'OUT_FOR_DELIVERY')}
-                  className="rounded-xl border border-[#F5A623]/40 bg-[#1A0F0A] py-2 text-xs font-bold text-[#F5A623] hover:bg-[#F5A623] hover:text-[#1A0F0A]"
-                >
-                  Mark Out for Delivery
-                </button>
-                <button
-                  onClick={() => updateStage(order.id, 'DELIVERED')}
-                  className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#F5A623] py-2 text-xs font-bold text-[#1A0F0A]"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Mark Delivered
-                </button>
+              <div className="text-xs text-[#6B7280]">
+                {sharingOrderId ? 'Live GPS broadcasting active' : 'Tap Start Live Location to broadcast GPS'}
               </div>
             </div>
-          ))}
+          </div>
+          <button
+            type="button"
+            onClick={loadAssigned}
+            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-[#141414] hover:border-[#D61C1C] hover:text-[#D61C1C] transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
         </div>
-      )}
+
+        {/* Orders Grid */}
+        {orders.length === 0 ? (
+          <div className="rounded-3xl border border-gray-100 bg-[#FAFAFA] p-12 text-center">
+            <Bike className="mx-auto h-10 w-10 text-gray-300" />
+            <p className="mt-3 text-sm font-bold text-[#141414]">No orders assigned yet</p>
+            <p className="mt-1 text-xs text-[#6B7280]">
+              Ask Admin/Owner to assign a delivery order to your account.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {orders.map((order) => (
+              <div
+                key={order.id}
+                className="rounded-3xl border border-gray-100 bg-white p-6 shadow-[0_12px_32px_rgba(0,0,0,0.05)] space-y-4 hover:border-red-100 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-base font-extrabold text-[#D61C1C]">
+                    {order.orderCode}
+                  </span>
+                  <span className="rounded-full bg-[#141414] px-3 py-1 text-[11px] font-bold text-white">
+                    {order.deliveryStage}
+                  </span>
+                </div>
+
+                <div className="text-xs space-y-1.5 text-[#555]">
+                  <div>
+                    <strong className="text-[#141414]">{order.customerName}</strong> ·{' '}
+                    {order.customerPhone} ·{' '}
+                    <strong className="text-[#D61C1C]">
+                      ₹{Number(order.grandTotal).toFixed(2)}
+                    </strong>
+                  </div>
+                  {order.deliveryAddress && (
+                    <div className="flex items-start gap-1.5 text-[#555]">
+                      <MapPin className="h-3.5 w-3.5 text-[#D61C1C] shrink-0 mt-0.5" />
+                      <span className="leading-relaxed">{order.deliveryAddress}</span>
+                    </div>
+                  )}
+                  {order.latitude != null && (
+                    <a
+                      href={`https://maps.google.com/?q=${order.latitude},${order.longitude}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[#D61C1C] font-semibold hover:underline"
+                    >
+                      Navigate to Customer Pin <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+
+                {/* Live GPS Controls */}
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-gray-100">
+                  {sharingOrderId === order.id ? (
+                    <button
+                      type="button"
+                      onClick={stopLiveSharing}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#D61C1C] px-4 py-2 text-xs font-bold text-white hover:bg-[#B51616] transition-colors cursor-pointer"
+                    >
+                      <Square className="h-3.5 w-3.5" /> Stop GPS Sharing
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startLiveSharing(order.id)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                    >
+                      <Radio className="h-3.5 w-3.5" /> Start Live Location
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => simulateGpsPing(order.id)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-[#FAFAFA] px-4 py-2 text-xs font-bold text-[#141414] hover:border-[#141414] transition-colors cursor-pointer"
+                  >
+                    <Navigation className="h-3.5 w-3.5 text-[#D61C1C]" /> Test GPS Ping
+                  </button>
+                </div>
+
+                {/* Delivery Stage Buttons */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => updateStage(order.id, 'OUT_FOR_DELIVERY')}
+                    className="rounded-full border border-[#141414] bg-white py-2.5 text-xs font-bold text-[#141414] hover:bg-[#141414] hover:text-white transition-colors cursor-pointer"
+                  >
+                    Out for Delivery
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateStage(order.id, 'DELIVERED')}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#D61C1C] py-2.5 text-xs font-bold text-white hover:bg-[#B51616] transition-colors cursor-pointer"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Mark Delivered
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

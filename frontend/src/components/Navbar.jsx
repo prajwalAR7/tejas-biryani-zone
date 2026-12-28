@@ -1,154 +1,333 @@
-import React from 'react';
-import { Flame, ShoppingBag, ShieldCheck, CalendarDays, Search, Wifi, WifiOff, User, Bike } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Clock,
+  PhoneCall,
+  ShoppingBag,
+  ChevronDown,
+  Menu,
+  X,
+  User,
+  Bike,
+  ShieldCheck,
+} from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 export default function Navbar({
   activeView,
   setActiveView,
   cartCount,
   currentUser,
+  handiState,
   onOpenCart,
   onOpenTracker,
   onOpenAuthOrAccount,
+  onOrderOnline,
   backendOnline,
 }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [pagesOpen, setPagesOpen] = useState(false);
+
+  const hoursLabel = handiState?.openTime && handiState?.closeTime
+    ? `Mon-Sun: ${handiState.openTime} - ${handiState.closeTime}`
+    : 'Mon-Fri: 11:30am - 11pm, Sat-Sun: 11am - 11:30pm';
+
+  const handleNav = (view) => {
+    setActiveView(view);
+    setMobileOpen(false);
+    setPagesOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const scrollToSection = (id) => {
+    setMobileOpen(false);
+    setPagesOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[#F5A623]/20 bg-[#1A0F0A]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 w-full bg-white shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
+      {/* Top Utility Bar */}
+      <div className="border-b border-gray-100 bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 text-[11px] text-[#555] sm:px-6">
+          <div className="flex items-center gap-2 truncate">
+            <Clock className="h-3.5 w-3.5 shrink-0 text-[#666]" />
+            <span className="truncate">{hoursLabel}</span>
+            <span
+              className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                backendOnline
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-amber-50 text-amber-700'
+              }`}
+              title={backendOnline ? 'Connected to backend API' : 'Showing menu preview (backend offline)'}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  backendOnline ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+              />
+              {backendOnline ? 'Live' : 'Preview'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollToSection('footer-section')}
+              className="hidden sm:inline hover:text-[#D61C1C] transition-colors cursor-pointer"
+            >
+              About Us
+            </button>
+            <span className="hidden sm:inline text-gray-300">|</span>
+            <button
+              type="button"
+              onClick={() => scrollToSection('footer-section')}
+              className="hidden sm:inline hover:text-[#D61C1C] transition-colors cursor-pointer"
+            >
+              Contact Us
+            </button>
+            <span className="hidden sm:inline text-gray-300">|</span>
+            <button
+              type="button"
+              onClick={onOpenAuthOrAccount}
+              className="inline-flex items-center gap-1 font-medium text-[#141414] hover:text-[#D61C1C] transition-colors cursor-pointer"
+            >
+              <User className="h-3 w-3 text-[#D61C1C]" />
+              {currentUser ? currentUser.fullName.split(' ')[0] : 'Login/Register'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Navigation Row */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <button
-          onClick={() => setActiveView('storefront')}
-          className="flex items-center gap-3 text-left group"
+          type="button"
+          onClick={() => handleNav('home')}
+          className="shrink-0 cursor-pointer"
+          aria-label="Tejas Biryani Zone Home"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#F5A623] to-[#D9381E] text-[#1A0F0A] shadow-lg shadow-[#F5A623]/20">
-            <Flame className="h-6 w-6" />
-          </div>
-          <div>
-            <div className="font-display text-lg font-bold tracking-wide text-[#FAF3E8] group-hover:text-[#F5A623] transition-colors">
-              Tejas Biryani Zone
-            </div>
-            <div className="text-[11px] text-[#FAF3E8]/60">Vignana Nagar, Bengaluru</div>
-          </div>
+          <BrandLogo />
         </button>
 
-        <nav className="hidden lg:flex items-center gap-1 rounded-full border border-[#F5A623]/15 bg-[#24140D] p-1">
+        {/* Desktop Nav Links */}
+        <nav className="hidden lg:flex items-center gap-7 text-[14px] font-medium text-[#222]">
           <button
-            onClick={() => setActiveView('storefront')}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-              activeView === 'storefront'
-                ? 'bg-[#F5A623] text-[#1A0F0A] shadow'
-                : 'text-[#FAF3E8]/80 hover:text-[#F5A623]'
+            type="button"
+            onClick={() => handleNav('home')}
+            className={`transition-colors cursor-pointer ${
+              activeView === 'home'
+                ? 'text-[#D61C1C] font-semibold'
+                : 'hover:text-[#D61C1C]'
             }`}
           >
-            Menu & Order
+            Home
           </button>
+
           <button
-            onClick={() => setActiveView('bookings')}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-              activeView === 'bookings'
-                ? 'bg-[#F5A623] text-[#1A0F0A] shadow'
-                : 'text-[#FAF3E8]/80 hover:text-[#F5A623]'
+            type="button"
+            onClick={() => handleNav('menu')}
+            className={`inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              activeView === 'menu'
+                ? 'text-[#D61C1C] font-semibold'
+                : 'hover:text-[#D61C1C]'
             }`}
           >
-            <CalendarDays className="h-3.5 w-3.5" />
-            Catering & Tables
+            Menu
           </button>
+
           <button
+            type="button"
+            onClick={() => handleNav('tables')}
+            className={`transition-colors cursor-pointer ${
+              activeView === 'tables'
+                ? 'text-[#D61C1C] font-semibold'
+                : 'hover:text-[#D61C1C]'
+            }`}
+          >
+            Reserve a Table
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNav('catering')}
+            className={`transition-colors cursor-pointer ${
+              activeView === 'catering'
+                ? 'text-[#D61C1C] font-semibold'
+                : 'hover:text-[#D61C1C]'
+            }`}
+          >
+            Catering
+          </button>
+
+          <button
+            type="button"
             onClick={() => onOpenTracker()}
-            className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#FAF3E8]/80 hover:text-[#F5A623] transition-all"
+            className="hover:text-[#D61C1C] transition-colors cursor-pointer"
           >
-            <Search className="h-3.5 w-3.5" />
             Track Order
           </button>
-          <button
-            onClick={() => setActiveView('delivery')}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-              activeView === 'delivery'
-                ? 'bg-emerald-600 text-white shadow'
-                : 'text-[#FAF3E8]/80 hover:text-emerald-300'
-            }`}
+
+          {/* Pages / Portals Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setPagesOpen(true)}
+            onMouseLeave={() => setPagesOpen(false)}
           >
-            <Bike className="h-3.5 w-3.5" />
-            Rider Console
-          </button>
-          <button
-            onClick={() => setActiveView('owner')}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-              activeView === 'owner'
-                ? 'bg-[#D9381E] text-white shadow'
-                : 'text-[#FAF3E8]/80 hover:text-[#F5A623]'
-            }`}
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Admin / Owner
-          </button>
+            <button
+              type="button"
+              onClick={() => setPagesOpen((v) => !v)}
+              className={`inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                activeView === 'owner' || activeView === 'delivery'
+                  ? 'text-[#D61C1C] font-semibold'
+                  : 'hover:text-[#D61C1C]'
+              }`}
+            >
+              Pages
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+
+            {pagesOpen && (
+              <div className="absolute left-0 top-full pt-2 w-48 z-50">
+                <div className="rounded-xl border border-gray-100 bg-white p-1.5 shadow-xl">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('delivery')}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#222] hover:bg-red-50 hover:text-[#D61C1C] cursor-pointer"
+                  >
+                    <Bike className="h-3.5 w-3.5" />
+                    Rider Console
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('owner')}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#222] hover:bg-red-50 hover:text-[#D61C1C] cursor-pointer"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Owner / Admin
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <span
-            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border ${
-              backendOnline
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-            }`}
+        {/* Right Actions */}
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <a
+            href="tel:+919845012345"
+            className="hidden xl:flex items-center gap-2.5 text-left"
           >
-            {backendOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-            {backendOnline ? 'Live' : 'Offline'}
-          </span>
-
-          <button
-            onClick={onOpenAuthOrAccount}
-            className="flex items-center gap-1.5 rounded-xl border border-[#F5A623]/30 bg-[#24140D] px-3 py-2 text-xs font-bold text-[#FAF3E8] hover:border-[#F5A623]"
-          >
-            <User className="h-3.5 w-3.5 text-[#F5A623]" />
-            <span className="hidden sm:inline">
-              {currentUser ? currentUser.fullName.split(' ')[0] : 'Sign In'}
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-[#444]">
+              <PhoneCall className="h-4 w-4" />
             </span>
-          </button>
+            <span className="leading-tight">
+              <span className="block text-[10px] text-[#6B7280]">Call us for Order</span>
+              <span className="block text-[13px] font-bold text-[#F5A623]">
+                +91-98450-12345
+              </span>
+            </span>
+          </a>
 
           <button
+            type="button"
             onClick={onOpenCart}
-            className="relative flex items-center gap-2 rounded-xl bg-[#F5A623] px-3.5 py-2 text-xs font-bold text-[#1A0F0A] shadow-lg shadow-[#F5A623]/20 hover:bg-[#f7b547] transition-all active:scale-95"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-[#222] hover:border-[#D61C1C] hover:text-[#D61C1C] transition-colors cursor-pointer"
+            aria-label="Open Cart"
           >
             <ShoppingBag className="h-4 w-4" />
-            <span className="hidden sm:inline">Cart</span>
             {cartCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D9381E] px-1.5 text-xs font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D61C1C] px-1 text-[10px] font-bold text-white shadow">
                 {cartCount}
               </span>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={onOrderOnline}
+            className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#D61C1C] px-6 py-2.5 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(214,28,28,0.28)] hover:bg-[#B51616] transition-all active:scale-95 cursor-pointer"
+          >
+            Order Online
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-[#141414] lg:hidden cursor-pointer"
+            aria-label="Toggle Menu"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Nav */}
-      <div className="flex lg:hidden items-center justify-around border-t border-[#F5A623]/10 bg-[#24140D] px-2 py-2 text-[11px]">
-        <button
-          onClick={() => setActiveView('storefront')}
-          className={`px-2.5 py-1 rounded-lg ${activeView === 'storefront' ? 'bg-[#F5A623] text-[#1A0F0A] font-bold' : 'text-[#FAF3E8]/80'}`}
-        >
-          Menu
-        </button>
-        <button
-          onClick={() => setActiveView('bookings')}
-          className={`px-2.5 py-1 rounded-lg ${activeView === 'bookings' ? 'bg-[#F5A623] text-[#1A0F0A] font-bold' : 'text-[#FAF3E8]/80'}`}
-        >
-          Tables
-        </button>
-        <button onClick={() => onOpenTracker()} className="px-2.5 py-1 rounded-lg text-[#FAF3E8]/80">
-          Track
-        </button>
-        <button
-          onClick={() => setActiveView('delivery')}
-          className={`px-2.5 py-1 rounded-lg ${activeView === 'delivery' ? 'bg-emerald-600 text-white font-bold' : 'text-[#FAF3E8]/80'}`}
-        >
-          Rider
-        </button>
-        <button
-          onClick={() => setActiveView('owner')}
-          className={`px-2.5 py-1 rounded-lg ${activeView === 'owner' ? 'bg-[#D9381E] text-white font-bold' : 'text-[#FAF3E8]/80'}`}
-        >
-          Admin
-        </button>
-      </div>
+      {/* Mobile Menu Drawer */}
+      {mobileOpen && (
+        <div className="border-t border-gray-100 bg-white px-4 py-4 lg:hidden space-y-2 shadow-lg">
+          <button
+            type="button"
+            onClick={() => handleNav('home')}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-red-50 hover:text-[#D61C1C]"
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav('menu')}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-red-50 hover:text-[#D61C1C]"
+          >
+            Menu
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav('tables')}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-red-50 hover:text-[#D61C1C]"
+          >
+            Reserve a Table
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav('catering')}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-red-50 hover:text-[#D61C1C]"
+          >
+            Catering
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenTracker();
+            }}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-red-50 hover:text-[#D61C1C]"
+          >
+            Track Order
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav('delivery')}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-red-50 hover:text-[#D61C1C]"
+          >
+            Rider Console
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav('owner')}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-red-50 hover:text-[#D61C1C]"
+          >
+            Owner / Admin
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onOrderOnline();
+            }}
+            className="mt-2 w-full rounded-full bg-[#D61C1C] py-2.5 text-center text-sm font-semibold text-white"
+          >
+            Order Online
+          </button>
+        </div>
+      )}
     </header>
   );
 }
